@@ -77,6 +77,21 @@ tr.t td{font-weight:800;color:#fde047;border-top:1.5px solid var(--bd-strong);ba
 details.card>summary{cursor:pointer;font-weight:700;font-size:14px;user-select:none;color:var(--ac-text);text-shadow:var(--float-shadow)}
 #msg{background:var(--sf-solid) !important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 </style><link rel="stylesheet" href="blueprint.css">
+<style id="bp-alat">
+.tabs button.on{background:rgba(16,185,129,.85);border-color:#6ee7b7;color:#04210f}
+.tabs button:hover{border-color:#6ee7b7;background:rgba(16,185,129,.22)}
+.btn{background:#10b981;color:#04210f;border-color:#6ee7b7;text-shadow:none}.btn:hover{background:#34d399}
+.btn.s{background:var(--glass);color:#e6f1ff;border-color:var(--ln2)}.btn.s:hover{border-color:#6ee7b7;background:rgba(16,185,129,.2)}
+input:focus,select:focus,textarea:focus{border-color:#6ee7b7}
+.bs-cell.has{border-color:#6ee7b7;background:rgba(16,185,129,.2)}
+label{font:700 12px 'JetBrains Mono',monospace;color:#bae6fd;text-shadow:none}
+input[inputmode=decimal]{font-family:'JetBrains Mono',monospace}
+.fh{margin:0 0 6px;padding-left:10px;border-left:4px solid #f59e0b;font-size:18px}
+.dl{margin-top:8px}.dl span{display:inline-block;font:700 13px 'JetBrains Mono',monospace;padding:3px 10px;border-radius:6px}.dl span:empty{display:none}
+.dl .ok{background:rgba(16,185,129,.18);border:1px solid #34d399;color:#6ee7b7}.dl .bad{background:rgba(244,63,94,.18);border:1px solid #fb7185;color:#fda4af}
+#bp-toast{position:fixed;right:16px;bottom:16px;z-index:60;display:grid;gap:8px;max-width:min(380px,calc(100vw - 32px));pointer-events:none}
+#bp-toast div{padding:12px 16px;border-radius:12px;border:1px solid #fb7185;background:rgba(69,10,10,.96);color:#ffe4e6;font:700 13px 'Plus Jakarta Sans',sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.5);transition:opacity .3s}
+</style>
 </head><body>
 <div class="topbar"><a href="menu.html">Menu</a><span id="sync"></span></div><div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
@@ -272,9 +287,9 @@ function saveBulkSolar(){
 }
 function inputTab(){const C=chainMap();GC=groups().filter(g=>!hf||g.d.startsWith(hf));if(!hf)GC=GC.slice(0,60);
  const sk=Object.keys(S.solar).map(k=>({k,m:k.split('|')[0],d:k.split('|')[1],v:+S.solar[k]||0})).filter(x=>x.v>0&&(!hf||x.d.startsWith(hf))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,hf?400:60);
- const form=canEdit?`<div class="card">${ed>=0?'<p class="mu"><b>Mengedit shift ('+eg.length+' baris).</b> HM tiap job dipertahankan kalau job dan HM Akhir tidak diubah; kalau diubah, HM dibagi ulang sesuai porsi.</p>':''}<div class="row2"><div><label>Tanggal (boleh tanggal yang sudah lewat)</label><input type="date" id="fd" value="${new Date().toISOString().slice(0,10)}" onchange="jt();prev()"></div>
+ const form=canEdit?`<div class="card"><h2 class="fh">Input log HM dan operasional</h2>${ed>=0?'<p class="mu"><b>Mengedit shift ('+eg.length+' baris).</b> HM tiap job dipertahankan kalau job dan HM Akhir tidak diubah; kalau diubah, HM dibagi ulang sesuai porsi.</p>':''}<div class="row2"><div><label>Tanggal (boleh tanggal yang sudah lewat)</label><input type="date" id="fd" value="${new Date().toISOString().slice(0,10)}" onchange="jt();prev()"></div>
  <div><label>Mesin</label><select id="fm" onchange="dlist();jt();prev()">${S.machines.map(m=>`<option value="${esc(m.n)}">${esc(m.n)}</option>`).join('')}</select></div></div>
- <label>Nama operator (jika diisi, HM Akhir ditandai akhir shift)</label><input id="fo" list="dop" autocomplete="off" placeholder="nama operator"><datalist id="dop">${[...new Set(S.logs.map(l=>l.op).filter(Boolean))].map(o=>`<option value="${esc(o)}">`).join('')}</datalist><label>HM Akhir</label><input type="text" inputmode="decimal" id="fh" autocomplete="off" placeholder="contoh 10637.6" oninput="d1(this);onHM()"><p class="mu" id="pv"></p>
+ <label>Nama operator (jika diisi, HM Akhir ditandai akhir shift)</label><input id="fo" list="dop" autocomplete="off" placeholder="nama operator"><datalist id="dop">${[...new Set(S.logs.map(l=>l.op).filter(Boolean))].map(o=>`<option value="${esc(o)}">`).join('')}</datalist><label>HM Akhir</label><input type="text" inputmode="decimal" id="fh" autocomplete="off" placeholder="contoh 10637.6" oninput="d1(this);onHM()"><div class="dl"><span id="dlt"></span></div><p class="mu" id="pv"></p>
  <label>Job yang dikerjakan</label><div class="jobs" id="jb"></div><label>Kegiatan lain (opsional, pisahkan dengan koma)</label><input id="fk" list="dj" autocomplete="off" oninput="jt();prev()" placeholder="ketik kegiatan"><datalist id="dj"></datalist><div id="jt"></div>
  <label>Isi Solar (L) – opsional</label><input type="text" inputmode="decimal" id="fs" autocomplete="off" placeholder="contoh 85 atau 85.5" oninput="d1(this);prevSol()"><p class="mu" id="pvs"></p>
  <button type="button" class="btn" onclick="add()">${ed>=0?'Simpan perubahan':'Simpan data'}</button>${ed>=0?'<button type="button" class="btn s" onclick="ed=-1;eg=null;HMJ={};JT={};ORD=[];HDIRTY=false;render()">Batal edit</button>':'<div class="row2"><button type="button" class="btn s" onclick="addSolar()">Simpan solar saja</button><button type="button" class="btn s" onclick="off()">Hari libur (Off)</button></div>'}</div>`:`<p class="mu">Mode lihat saja: hanya pemilik/editor yang bisa menginput data.</p>`;
@@ -312,12 +327,13 @@ function autoJT(){const js=jobsSel().filter(Boolean),x=tmin(SH.a),y=tmin(SH.b);i
  if(tot>=30*k)b.forEach((v,i)=>{const lo=(i?b[i-1]:x)+30,hi=x+tot-30*(k-1-i);b[i]=Math.min(Math.max(v,lo),hi)});
  js.forEach((j,i)=>{const e=i===k-1?x+tot:b[i];JT[j]={a:hhmm(c),b:hhmm(e)};c=e});jt();prev()}
 function setJT(i,k,v){const j=jobsSel().filter(Boolean)[i];(JT[j]=JT[j]||{})[k]=v;prev()}
+function bpDelta(h,s){const e=document.getElementById('dlt');if(!e)return;if(isNaN(h)){e.textContent='';e.className='';return}const d=h-s;e.textContent='Selisih HM '+(d>=0?'+':'')+n(d,1)+' HM';e.className=d<0?'bad':'ok'}
 function prevSol(){const p=$('#pvs'),mEl=$('#fm'),dEl=$('#fd'),sEl=$('#fs');if(!p||!mEl||!dEl)return;
  const k=mEl.value.trim()+'|'+dEl.value,cur=(+S.solar[k]||0),inp=parseFloat(String(sEl?sEl.value:'').replace(',','.'));
  if(ed>=0){p.textContent=cur?'Total solar tanggal ini sebelum diedit: '+n(cur)+' L':'';return}
  if(cur>0){p.textContent='Solar sudah tercatat pada tanggal ini: '+n(cur)+' L'+(!isNaN(inp)&&inp>0?' → akan ditambah menjadi '+n(cur+inp)+' L':' (jika isi lagi akan ditambahkan)');}
  else{p.textContent=''}}
-function prev(){const m=$('#fm').value,s=stAt(m,$('#fd').value,ed>=0?eg:null),h=parseFloat($('#fh').value);$('#pv').textContent='HM Awal: '+n(s)+(isNaN(h)?'':'  •  HM pemakaian: '+n(h-s)+(jobsSel().length?'  •  '+(()=>{const k=jobsSel(),pl=plan(m,k,h-s),sm=pl.reduce((a,b)=>a+b,0);return k.map((j,i)=>{const t=JT[j]||{},d=dur(t.a,t.b);return j+' '+n(pl[i],1)+(d?' (op '+n(d)+' jam)':'')}).join(' • ')+(Math.abs(sm-(h-s))>0.06?'  ⚠ jumlah HM job '+n(sm,1)+' ≠ '+n(h-s,1):'')})():''));prevSol()}
+function prev(){const m=$('#fm').value,s=stAt(m,$('#fd').value,ed>=0?eg:null),h=parseFloat($('#fh').value);bpDelta(h,s);$('#pv').textContent='HM Awal: '+n(s)+(isNaN(h)?'':'  •  HM pemakaian: '+n(h-s)+(jobsSel().length?'  •  '+(()=>{const k=jobsSel(),pl=plan(m,k,h-s),sm=pl.reduce((a,b)=>a+b,0);return k.map((j,i)=>{const t=JT[j]||{},d=dur(t.a,t.b);return j+' '+n(pl[i],1)+(d?' (op '+n(d)+' jam)':'')}).join(' • ')+(Math.abs(sm-(h-s))>0.06?'  ⚠ jumlah HM job '+n(sm,1)+' ≠ '+n(h-s,1):'')})():''));prevSol()}
 function parseSol(raw){if(raw===undefined||raw===null)return NaN;const s=String(raw).trim().replace(',','.');if(!s)return NaN;const v=parseFloat(s);return isNaN(v)?NaN:Math.round(v*10)/10}
 function save(m,d,h,ks,sol){m=String(m||'').trim();const op=($('#fo')?$('#fo').value:'').trim();if(!d||isNaN(h)){alert('Isi tanggal dan HM Akhir.');return}
  if(!(ks.length===1&&ks[0]==='Off')&&Math.abs(h*10-Math.round(h*10))>1e-6){alert('HM Akhir hanya boleh 1 angka di belakang koma.');return}
@@ -435,5 +451,6 @@ async function connectDB(){
  DBX=await connectDB();canEdit=DBX.role==='admin';applyData(await DBX.loadAll());render()}
  catch(e){document.getElementById('app').innerHTML='<div class="card" style="max-width:520px;margin:30px auto"><b>Gagal memuat</b><p class="mu">'+(e.message||e)+'</p></div>'}})();
 </script>
+<script>(function(){var b=document.createElement('div');b.id='bp-toast';document.body.appendChild(b);window.alert=function(m){var t=document.createElement('div');t.textContent=String(m);b.appendChild(t);setTimeout(function(){t.style.opacity=0;setTimeout(function(){t.remove()},300)},4000)}})();</script>
 <script src="blueprint.js"></script>
 </body></html>
