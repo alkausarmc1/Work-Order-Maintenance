@@ -86,7 +86,8 @@ button:not(:disabled):active{transform:translateY(1px);filter:brightness(.85)}
 .wj,.wj.cfc,.wj.cfp{border-left:0;padding-left:0;border-top:1px solid var(--ln);padding-top:8px}
 #gs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;max-width:976px;margin:0 auto;border:1px solid var(--lc);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .bk{display:inline-block;padding:8px 2px;margin-bottom:2px;font-size:15px;font-weight:600;color:var(--pr);text-decoration:none}.bk:hover{text-decoration:underline}.bk:focus-visible{outline:3px solid #f0a500;outline-offset:2px}@media print{.bk{display:none}}
-</style></head><body><div class="w"><header>
+</style><link rel="stylesheet" href="blueprint.css">
+</head><body><div class="w"><header>
 <a class="bk" href="menu.html">← Menu utama</a>
 <h1>Job Maintenance 2026 <span class="chip" id="stat" role="status">memuat…</span></h1>
 <div class="sub">Isi job harian, stasiun terisi otomatis, rekap langsung jalan.</div></header>
@@ -634,4 +635,5 @@ document.querySelectorAll('.tabs button,.tw button,.tg button').forEach(b=>{cons
   a.sort((x,y)=>x.t<y.t?1:x.t>y.t?-1:(y.c||0)-(x.c||0));jobs=a;renderAll()},e=>{$('stat').textContent='gagal memuat data'});
  DB.collection('learn').onSnapshot(s=>{const lr={},pm={};s.docs.forEach(d=>{const x=d.data()||{};Object.assign(lr,x.jm||{});Object.assign(pm,x.pm||{})});KB.lr=lr;KB.pm=pm;buildKB()},()=>{});
 })();
-</script></body></html>
+</script><script src="blueprint.js"></script>
+</body></html>
