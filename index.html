@@ -90,7 +90,38 @@ button:not(:disabled):active{transform:translateY(1px);filter:brightness(.85)}
 .sbar{display:inline-block;height:8px;border-radius:4px;background:var(--pr);vertical-align:middle}.spk{display:inline-flex;align-items:flex-end;gap:1px;height:20px}.spk i{display:block;width:4px;background:var(--pr);opacity:.7;border-radius:1px}
 .stc{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:130px;margin:8px 0 12px}.stc div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--mu)}.stc i{display:block;width:100%;background:var(--pr);border-radius:3px 3px 0 0}
 tr.sr{cursor:pointer}tr.sr:hover td{background:var(--pr2)}
-</style><link rel="stylesheet" href="blueprint.css">
+</style><link rel="stylesheet" href="blueprint.css"><style id="theme">
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#0b1215;--card:rgba(10,18,22,.48);--tx:#fff;--mu:#e2ecea;--ln:rgba(255,255,255,.22);--lc:rgba(255,255,255,.38);--pr:#2dd4bf;--prt:#04201d;--pr2:rgba(20,184,166,.2);--ok:#6ee7b7;--bad:#fda4af;--warn:rgba(120,75,0,.6);--cek:#fbbf24;color-scheme:dark}
+body{background:var(--bg);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.98),0 2px 8px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.72)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background-image:linear-gradient(180deg,rgba(6,12,14,.18),rgba(8,14,16,.24) 55%,rgba(6,12,14,.36)),url("bg_alat.jpg");background-size:cover;background-position:center;pointer-events:none}
+h1{font-size:22px;font-weight:800;text-shadow:0 2px 4px #000,0 4px 14px rgba(0,0,0,.9)}
+.sub,.hint,label{color:var(--mu)}
+.card,.tabs button,.tw button,.tg button{background:var(--card);border-color:var(--ln);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.card{border-radius:12px}
+.tabs button,.tw button,.tg button{box-shadow:0 2px 8px rgba(0,0,0,.22);transition:all .15s ease}
+.tabs button:hover,.tw button:hover,.tg button:hover{border-color:#99f6e4;background:rgba(20,184,166,.22)}
+.tabs button.on,.tw button.on,.tg button.on{background:rgba(13,148,136,.88);color:#fff;border-color:#5eead4;box-shadow:0 3px 12px rgba(13,148,136,.42)}
+.btn{background:rgba(13,148,136,.88);color:#fff;border:1px solid rgba(94,234,212,.45);box-shadow:0 3px 10px rgba(0,0,0,.28)}
+.btn.sec{background:var(--card);color:#fff;border:1px solid var(--ln);backdrop-filter:blur(6px)}
+input,select,textarea{background:rgba(8,16,20,.55);color:#fff;border-color:var(--ln);text-shadow:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#5eead4;background:rgba(8,16,20,.75)}
+select option{background:#0f1c20;color:#fff}
+.jc,pre.ex{background:rgba(8,16,20,.45)}
+summary,.bk,.chip{color:#99f6e4}
+.sc,.sc table{background:transparent}
+.sc{border:1px solid var(--ln);border-radius:10px}
+th,td{background:transparent;color:#fff;border-bottom:1px solid rgba(255,255,255,.2)}
+th{background:rgba(255,255,255,.06);color:#99f6e4;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
+tr.t td{background:rgba(255,255,255,.08);color:#fde047}
+tbody tr:hover td{background:rgba(255,255,255,.08)}
+.xl,.xlt{text-shadow:none}.xl td,.xl th{background-clip:padding-box}
+#gs{background:rgba(12,22,26,.92);color:#fff;backdrop-filter:blur(8px)}
+.kpi div{background:var(--card);border:1px solid var(--ln);backdrop-filter:blur(8px)}.kpi b{color:#99f6e4}
+.stc span{font-size:10px;color:#fff;font-weight:700}
+.hlg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}
+.hr{display:grid;grid-template-columns:minmax(90px,1.3fr) 3fr auto auto;gap:8px;align-items:center;padding:4px 0;font-size:13px}.hr .sbar{display:block;height:10px}.hr small{color:var(--mu);min-width:52px;text-align:right}
+#hl summary{margin:0;font-size:15px;font-weight:800;color:#99f6e4}#hl .stc{height:110px}
+</style>
 </head><body><div class="w"><header>
 <a class="bk" href="menu.html">← Menu utama</a>
 <h1>Job Maintenance 2026 <span class="chip" id="stat" role="status">memuat…</span></h1>
@@ -98,6 +129,7 @@ tr.sr{cursor:pointer}tr.sr:hover td{background:var(--pr2)}
 <nav class="tabs" aria-label="Menu halaman"><button data-v="in" class="on">Input</button><button data-v="da">Data</button><button data-v="re">Rekap</button><button data-v="ot">Lembur</button></nav><div id="gs" class="msg hid" role="status"></div>
 
 <main><section id="v-in">
+<div class="card hid" id="hl"></div>
 <div class="tw"><button data-w="w" class="on">Tempel pesan WA</button><button data-w="m">Input manual</button></div>
 <div id="iw"><div class="card"><label for="waT" style="color:var(--tx);font-size:14px">Tempel pesan WA dari PIC</label>
 <div class="sub">Salin pesan PIC dari grup WhatsApp (boleh banyak pesan sekaligus, lengkap dengan nama pengirim dan tanggalnya), lalu tempel di sini. Tiap pesan berisi jam kerja, jam istirahat (boleh kosong, otomatis 12:00 sampai 13:00), lalu job satu per baris.</div>
@@ -147,7 +179,7 @@ Istirahat 12.00-13.00
 <div id="ri"><div class="row" style="margin-bottom:4px"><div class="sub" id="iInfo"></div><button class="btn sec" id="bXls" style="flex:0 0 auto">Unduh Excel</button></div>
 <div class="xlt">LAPORAN BREAKDOWN &amp; CORRECTIVE MAINTENANCE HARIAN<br>PT. KHARISMA ALAM PERSADA 2<br>Desa Margasari, Kec. Candi Laras Selatan, Kab. Tapin, Rantau. 71162</div>
 <div class="xl" id="iT"></div></div>
-<div id="rs" class="hid"><div class="kpi" id="rk"></div><b>Per bulan</b><div class="sc" id="r1"></div><br><b>Total jam per stasiun per bulan</b><div class="sc" id="r2"></div><br><b>Statistik per stasiun</b><div class="sc" id="r3"></div><div id="r4"></div><div class="sub" id="rN"></div></div>
+<div id="rs" class="hid"><div class="kpi" id="rk"></div><b>Per bulan</b><div class="sc" id="r1"></div><br><b>Total jam per stasiun per bulan</b><div class="sc" id="r2"></div><br><b>Statistik per stasiun</b><div class="row" style="margin:6px 0"><label>Periode dari bulan<select id="sP1"></select></label><label>Sampai bulan<select id="sP2"></select></label></div><b>Jumlah perbaikan (job) per stasiun per bulan</b><div class="sc" id="r5"></div><br><b>Ringkasan per stasiun pada periode</b><div class="sc" id="r3"></div><div id="r4"></div><div class="sub" id="rN"></div></div>
 </div></section>
 <section id="v-ot" class="hid"><div class="card">
 <div class="row"><label>Tahun<select id="oY"></select></label><label>Bulan<select id="oM"></select></label><label>Lembur lebih dari (jam)<input id="oT" type="number" step="0.5" min="0" value="3"></label><label>Cari PIC<input id="oQ" placeholder="nama"></label><label>Keterangan pekerjaan di Excel<select id="oK"><option value="all">Semua pekerjaan hari itu</option><option value="ot">Hanya yang masuk jam lembur</option></select></label><button class="btn sec" id="oX" style="flex:0 0 auto">Unduh Excel</button></div>
@@ -339,23 +371,50 @@ function renderRekap(){const ys=[...new Set([SEED.year,...jobs.map(j=>+j.t.slice
  $('rN').textContent='Data lama sampai '+dmy(SEED.upto)+' ditambah input baru dari halaman ini.';statRekap(Y,mo,sm,T,names)}
 let STSEL='';
 function statRekap(Y,mo,sm,T,names){
- const A=names.filter(n=>n).map(n=>{const a=sm[n],h=a.reduce((s,c)=>s+c.h,0),c=a.reduce((s,c)=>s+c.n,0);return{n,a,h,c,avg:c?h/c:0}}).sort((x,y)=>y.h-x.h),TH=A.reduce((s,x)=>s+x.h,0)||1,mxh=A[0]?A[0].h:1;
+ const s1=$('sP1'),s2=$('sP2');
+ if(!s1.options.length){s1.innerHTML=s2.innerHTML=MN.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join('');s1.value=0;s2.value=11;s1.onchange=s2.onchange=()=>renderRekap()}
+ const p1=Math.min(+s1.value,+s2.value),p2=Math.max(+s1.value,+s2.value),ms=MN.slice(p1,p2+1),per=p1===p2?MN[p1]:MN[p1]+' \u2013 '+MN[p2];
+ const A=names.filter(n=>n).map(n=>{const a=sm[n],b=a.slice(p1,p2+1),h=b.reduce((s,c)=>s+c.h,0),c=b.reduce((s,c)=>s+c.n,0);return{n,b,h,c,avg:c?h/c:0}}).filter(x=>x.c||x.h).sort((x,y)=>y.c-x.c||y.h-x.h);
+ const TC=A.reduce((s,x)=>s+x.c,0),TH=A.reduce((s,x)=>s+x.h,0)||1,mxc=Math.max(1,...A.flatMap(x=>x.b.map(c=>c.n))),mxh=Math.max(1,...A.map(x=>x.h));
  const bm=mo.reduce((b,m,i)=>m.h>mo[b].h?i:b,0),act=mo.filter(m=>m.n).length,kp=(l,v,t)=>'<div><small>'+l+'</small><b>'+v+'</b>'+(t?'<i>'+t+'</i>':'')+'</div>';
- $('rk').innerHTML=kp('Total job',T.n.toLocaleString('id-ID'),act+' bulan terisi')+kp('Total jam',f1(T.h),'rata-rata '+(T.n?f1(T.h/T.n):'-')+' jam/job')+kp('Stasiun tersibuk',A[0]?esc(A[0].n):'-',A[0]?f1(A[0].h)+' jam ('+Math.round(A[0].h/TH*100)+'%)':'')+kp('Bulan tersibuk',T.h?MN[bm]:'-',T.h?f1(mo[bm].h)+' jam, '+mo[bm].n+' job':'')+kp('PM : PCM',T.pm+' : '+T.pc,'');
- $('r3').innerHTML='<table><tr><th class="n">#</th><th>Stasiun</th><th class="n">Job</th><th class="n">Total jam</th><th class="n">Rata-rata jam/job</th><th>Porsi jam</th><th>Tren bulanan</th></tr>'+A.map((x,i)=>{const mm=Math.max(1,...x.a.map(c=>c.h));return '<tr class="sr" data-n="'+esc(x.n)+'"><td class="n">'+(i+1)+'</td><td>'+esc(x.n)+'</td><td class="n">'+x.c+'</td><td class="n"><b>'+f1(x.h)+'</b></td><td class="n">'+(x.c?f1(x.avg):'-')+'</td><td><span class="sbar" style="width:'+Math.max(2,x.h/mxh*90)+'px"></span> '+Math.round(x.h/TH*100)+'%</td><td><span class="spk">'+x.a.map(c=>'<i style="height:'+Math.max(1,c.h/mm*20)+'px"></i>').join('')+'</span></td></tr>'}).join('')+'</table><div class="sub">Klik baris stasiun untuk melihat rinciannya.</div>';
- document.querySelectorAll('#r3 tr.sr').forEach(r=>r.onclick=()=>{STSEL=STSEL===r.dataset.n?'':r.dataset.n;stDetail(Y,sm)});
- stDetail(Y,sm)}
-function stDetail(Y,sm){const el=$('r4');if(!STSEL||!sm[STSEL]){el.innerHTML='';return}
- const a=sm[STSEL],mx=Math.max(1,...a.map(c=>c.h)),J=jobs.filter(j=>+j.t.slice(0,4)===Y&&j.st===STSEL),
- agg=k=>{const o={};J.forEach(j=>{const v=j[k]||'-';(o[v]=o[v]||{h:0,n:0});o[v].h+=j.h||0;o[v].n++});return Object.entries(o).sort((x,y)=>y[1].h-x[1].h).slice(0,8)},
+ $('rk').innerHTML=kp('Total job',T.n.toLocaleString('id-ID'),act+' bulan terisi')+kp('Total jam',f1(T.h),'rata-rata '+(T.n?f1(T.h/T.n):'-')+' jam/job')+kp('Stasiun terbanyak perbaikan',A[0]?esc(A[0].n):'-',A[0]?A[0].c+' job ('+per+')':'')+kp('Bulan tersibuk',T.h?MN[bm]:'-',T.h?f1(mo[bm].h)+' jam, '+mo[bm].n+' job':'')+kp('PM : PCM',T.pm+' : '+T.pc,'');
+ const colT=ms.map(()=>0);
+ $('r5').innerHTML='<table><tr><th class="l">Stasiun</th>'+ms.map(m=>'<th class="n">'+m+'</th>').join('')+'<th class="n">Total</th><th class="n">Rata-rata/bulan</th></tr>'+A.map(x=>{x.b.forEach((c,i)=>colT[i]+=c.n);return '<tr><td>'+esc(x.n)+'</td>'+x.b.map(c=>'<td class="n"'+(c.n?' style="background:rgba(20,184,166,'+(.12+.5*c.n/mxc).toFixed(2)+')"':'')+'>'+(c.n||'')+'</td>').join('')+'<td class="n"><b>'+x.c+'</b></td><td class="n">'+f1(x.c/ms.length)+'</td></tr>'}).join('')+'<tr class="t"><td>Total</td>'+colT.map(v=>'<td class="n">'+v+'</td>').join('')+'<td class="n">'+TC+'</td><td class="n">'+f1(TC/ms.length)+'</td></tr></table>';
+ $('r3').innerHTML='<table><tr><th class="n">#</th><th>Stasiun</th><th class="n">Job</th><th class="n">Total jam</th><th class="n">Rata-rata jam/job</th><th>Porsi job</th><th>Tren bulanan (job)</th></tr>'+A.map((x,i)=>{const mm=Math.max(1,...x.b.map(c=>c.n));return '<tr class="sr" data-n="'+esc(x.n)+'"><td class="n">'+(i+1)+'</td><td>'+esc(x.n)+'</td><td class="n"><b>'+x.c+'</b></td><td class="n">'+f1(x.h)+'</td><td class="n">'+(x.c?f1(x.avg):'-')+'</td><td><span class="sbar" style="width:'+Math.max(2,x.c/(A[0].c||1)*90)+'px"></span> '+Math.round(x.c/(TC||1)*100)+'%</td><td><span class="spk">'+x.b.map(c=>'<i style="height:'+Math.max(1,c.n/mm*20)+'px"></i>').join('')+'</span></td></tr>'}).join('')+'</table><div class="sub">Periode '+per+' '+Y+'. Klik baris stasiun untuk melihat rinciannya.</div>';
+ document.querySelectorAll('#r3 tr.sr').forEach(r=>r.onclick=()=>{STSEL=STSEL===r.dataset.n?'':r.dataset.n;stDetail(Y,sm,p1,p2)});
+ stDetail(Y,sm,p1,p2)}
+function stDetail(Y,sm,p1,p2){const el=$('r4');if(!STSEL||!sm[STSEL]){el.innerHTML='';return}
+ const a=sm[STSEL],mx=Math.max(1,...a.map(c=>c.n)),J=jobs.filter(j=>{const i=+j.t.slice(5,7)-1;return +j.t.slice(0,4)===Y&&j.st===STSEL&&i>=p1&&i<=p2}),
+ agg=k=>{const o={};J.forEach(j=>{const v=j[k]||'-';(o[v]=o[v]||{h:0,n:0});o[v].h+=j.h||0;o[v].n++});return Object.entries(o).sort((x,y)=>y[1].n-x[1].n||y[1].h-x[1].h).slice(0,8)},
  tb=(t,L)=>'<b>'+t+'</b><table><tr><th>Nama</th><th class="n">Job</th><th class="n">Jam</th></tr>'+L.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td class="n">'+v.n+'</td><td class="n">'+f1(v.h)+'</td></tr>').join('')+'</table>';
- el.innerHTML='<div class="card" style="margin-top:10px"><b>'+esc(STSEL)+' \u2013 jam per bulan '+Y+'</b><div class="stc">'+a.map((c,i)=>'<div title="'+MN[i]+': '+f1(c.h)+' jam, '+c.n+' job"><i style="height:'+(c.h/mx*100)+'%"></i>'+MN[i]+'</div>').join('')+'</div>'+(J.length?'<div class="g"><div class="sc">'+tb('Mesin terbanyak (input baru)',agg('m'))+'</div><div class="sc">'+tb('PIC terbanyak (input baru)',agg('p'))+'</div></div>':'<div class="sub">Rincian mesin dan PIC muncul dari job yang diinput di halaman ini. Data lama hanya berupa total per stasiun per bulan.</div>')+'</div>'}
+ el.innerHTML='<div class="card" style="margin-top:10px"><b>'+esc(STSEL)+' \u2013 jumlah perbaikan per bulan '+Y+'</b><div class="sub">Bulan di luar periode dipudarkan.</div><div class="stc">'+a.map((c,i)=>'<div title="'+MN[i]+': '+c.n+' job, '+f1(c.h)+' jam"><span>'+(c.n||'')+'</span><i style="height:'+(c.n/mx*80)+'%;opacity:'+(i>=p1&&i<=p2?1:.3)+'"></i>'+MN[i]+'</div>').join('')+'</div>'+(J.length?'<div class="g"><div class="sc">'+tb('Mesin terbanyak diperbaiki (input baru)',agg('m'))+'</div><div class="sc">'+tb('PIC terbanyak (input baru)',agg('p'))+'</div></div>':'<div class="sub">Rincian mesin dan PIC muncul dari job yang diinput di halaman ini pada periode terpilih. Data lama hanya berupa total per stasiun per bulan.</div>')+'</div>'}
 function csv(){const q=s=>{s=String(s==null?'':s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
  const r=[['Tanggal','Mesin','Uraian','Jam Mulai','Jam Selesai','Tgl Selesai','PIC','Stasiun','Jenis','Bidang','Bagian Mesin','Keterangan','Total Jam']];
  [...jobs].reverse().forEach(j=>r.push([dmy(j.t),j.m,j.u,j.s,j.e,dmy(j.ts),j.p,j.st,j.j,j.b,j.g,j.k,j.h==null?'':String(j.h).replace('.',',')]));
  return '\uFEFF'+r.map(x=>x.map(q).join(';')).join('\r\n')}
 function fillPic(){const s=new Set(SEED.it.P);jobs.forEach(j=>j.p&&s.add(j.p));$('dlP').innerHTML=[...s].map(x=>'<option value="'+esc(x)+'">').join('')}
-function renderAll(){fillPic();renderLast();renderData();renderRekap();renderItems();renderOT();chkImp()}
+function renderHL(){const el=$('hl');if(!el)return;
+ const now=new Date(),Y=(now.getFullYear()===SEED.year||jobs.some(j=>+j.t.slice(0,4)===now.getFullYear()))?now.getFullYear():SEED.year;
+ const mo=MN.map(()=>({n:0,h:0})),sm={};
+ if(Y===SEED.year){SEED.mo.forEach((x,i)=>{mo[i]={n:x[0],h:x[1]}});for(const n in SEED.stm)sm[n]=SEED.stm[n].map(a=>({h:a[0],n:a[1]}))}
+ jobs.filter(j=>+j.t.slice(0,4)===Y).forEach(j=>{const i=+j.t.slice(5,7)-1,h=j.h||0,k=j.st||'';mo[i].n++;mo[i].h+=h;const a=sm[k]||(sm[k]=MN.map(()=>({h:0,n:0})));a[i].h+=h;a[i].n++});
+ let cm=now.getFullYear()===Y?now.getMonth():11;
+ if(!mo[cm].n){const l=mo.map((m,i)=>m.n?i:-1).filter(i=>i>=0);if(!l.length){el.classList.add('hid');return}cm=l[l.length-1]}
+ el.classList.remove('hid');
+ const m=mo[cm],pv=cm>0?mo[cm-1]:null,d=pv&&pv.n?m.n-pv.n:null,L=Object.keys(sm).filter(n=>n).map(n=>({n,c:sm[n][cm].n,h:sm[n][cm].h})).filter(x=>x.c).sort((a,b)=>b.c-a.c||b.h-a.h),top=L.slice(0,5),mx=top[0]?top[0].c:1,mxm=Math.max(1,...mo.map(x=>x.n)),
+ tj=jobs.filter(j=>+j.t.slice(0,4)===Y&&+j.t.slice(5,7)-1===cm),last=jobs.reduce((a,j)=>j.t>a?j.t:a,''),
+ kp=(l,v,t)=>'<div><small>'+l+'</small><b>'+v+'</b>'+(t?'<i>'+t+'</i>':'')+'</div>',
+ mc={};tj.forEach(j=>{if(j.m)mc[j.m]=(mc[j.m]||0)+1});const tm=Object.entries(mc).sort((a,b)=>b[1]-a[1])[0];
+ el.innerHTML='<details open><summary>Highlight '+MN[cm]+' '+Y+' \u00B7 data sampai '+dmy(last>SEED.upto?last:SEED.upto)+'</summary><div class="kpi" style="margin-top:10px">'+
+  kp('Job '+MN[cm],m.n,d===null?'':(d>0?'\u25B2 '+d:d<0?'\u25BC '+(-d):'sama')+' dari '+MN[cm-1])+
+  kp('Total jam',f1(m.h),'rata-rata '+f1(m.h/m.n)+' jam/job')+
+  kp('Stasiun terbanyak',top[0]?esc(top[0].n):'-',top[0]?top[0].c+' job':'')+
+  (tm?kp('Mesin terbanyak',esc(tm[0]),tm[1]+' job (input baru)'):(last?kp('Input terakhir',dmy(last),''):''))+
+  '</div><div class="hlg"><div><b>5 stasiun terbanyak perbaikan</b>'+top.map(x=>'<div class="hr"><span>'+esc(x.n)+'</span><span class="sbar" style="width:'+Math.max(4,x.c/mx*100)+'%"></span><b>'+x.c+' job</b><small>'+f1(x.h)+' jam</small></div>').join('')+'</div>'+
+  '<div><b>Jumlah job per bulan</b><div class="stc">'+mo.map((x,i)=>'<div title="'+MN[i]+': '+x.n+' job, '+f1(x.h)+' jam"><span>'+(x.n||'')+'</span><i style="height:'+(x.n/mxm*80)+'%;'+(i===cm?'background:#fde047':'')+'"></i>'+MN[i]+'</div>').join('')+'</div></div></div>'+
+  '<button class="btn sec" id="hlGo" style="margin-top:8px">Lihat rekap lengkap \u2192</button></details>';
+ $('hlGo').onclick=()=>{document.querySelector('.tabs button[data-v="re"]').click();const b=document.querySelector('.tg button[data-s="s"]');if(b)b.click()}}
+function renderAll(){fillPic();renderLast();renderData();renderRekap();try{renderHL()}catch(e){}renderItems();renderOT();chkImp()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
  ['in','da','re','ot'].forEach(v=>$('v-'+v).classList.toggle('hid',v!==b.dataset.v))});
 $('fTgl').value=today();var dtMan=false;$('fDT').value=dtDef($('fTgl').value);
