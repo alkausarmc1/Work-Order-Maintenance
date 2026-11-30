@@ -76,7 +76,8 @@ tr.t td{font-weight:800;color:#fde047;border-top:1.5px solid var(--bd-strong);ba
 .bs-cell.has{border-color:#5eead4;background:rgba(20,184,166,.22)}
 details.card>summary{cursor:pointer;font-weight:700;font-size:14px;user-select:none;color:var(--ac-text);text-shadow:var(--float-shadow)}
 #msg{background:var(--sf-solid) !important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-</style></head><body>
+</style><link rel="stylesheet" href="blueprint.css">
+</head><body>
 <div class="topbar"><a href="menu.html">Menu</a><span id="sync"></span></div><div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 
@@ -434,4 +435,5 @@ async function connectDB(){
  DBX=await connectDB();canEdit=DBX.role==='admin';applyData(await DBX.loadAll());render()}
  catch(e){document.getElementById('app').innerHTML='<div class="card" style="max-width:520px;margin:30px auto"><b>Gagal memuat</b><p class="mu">'+(e.message||e)+'</p></div>'}})();
 </script>
+<script src="blueprint.js"></script>
 </body></html>
