@@ -38,7 +38,8 @@ input{font:inherit;color:var(--ink);padding:10px;border:1px solid var(--line);bo
 .sh{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-top:16px}
 @media print{.noprint,.bar{display:none!important}body{background:#fff;padding:0}main{max-width:none;padding:0}.t{font-size:10px}.t td:first-child,.t th:first-child{position:static}.sh{break-after:avoid}.tw{break-inside:avoid;overflow:visible}}
 .note{background:#fff4d6;border:1px solid #e3c56a;border-radius:4px;padding:8px 10px;font-size:15px;margin:10px 0}.ok{background:#e3f1e8;border-color:#8fc3a2}.bad{background:#fbe4e1;border-color:#e0958e}
-</style></head><body><main id="app"><p class="sub">Memuat...</p></main>
+</style><link rel="stylesheet" href="blueprint.css">
+</head><body><main id="app"><p class="sub">Memuat...</p></main>
 <div class="bar" id="bar" hidden><div><span id="cnt"></span><button class="btn" id="sv">Simpan</button></div></div>
 <script type="module">
 const FBU='https://www.gstatic.com/firebasejs/10.14.1/',$=s=>document.querySelector(s),app=$('#app');
@@ -157,4 +158,5 @@ async function simpan(){const tgl=$('#tg').value,oleh=$('#nm').value.trim(),jmv=
 $('#sv').onclick=simpan;
 connect().then(async a=>{API=a;if(a.role!=='admin'){app.innerHTML='<h1>Input HM mesin</h1><div class="note bad">Halaman ini hanya untuk admin. Akun yang dipakai belum terdaftar sebagai admin.</div><a href="menu.html">Kembali ke menu</a>';return}
  M=(await a.load()).filter(m=>m.area!=='KENDARAAN'&&!/^MS-KN-/.test(m.id));draw()}).catch(e=>{app.innerHTML='<h1>Input HM mesin</h1><div class="note bad">'+E(e.message||e)+(/belum tersambung/.test(e.message||'')?'<br><a href="sambungkan.html">Sambungkan perangkat ini</a>':'')+'</div>'});
-</script></body></html>
+</script><script src="blueprint.js"></script>
+</body></html>
