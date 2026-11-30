@@ -1,58 +1,92 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Menu Maintenance</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Barlow+Condensed:wght@600;700&display=swap">
+<title>Sistem Maintenance | PT Kharisma Alam Persada 2</title>
+<script src="config.js"></script>
+<link rel="stylesheet" href="blueprint.css">
 <style>
-:root{--w:#f3f8ff;--blue:#0b2f7a;--ink:#f3f8ff;--mut:#b9cdf2}
-*{box-sizing:border-box}
-html{background:#082a6b;overflow-x:hidden}body{overflow-x:hidden}
-body{margin:0;min-height:100vh;color:var(--ink);font:400 17px/1.45 'Barlow',system-ui,sans-serif;
- background:linear-gradient(rgba(255,255,255,.065) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.065) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),radial-gradient(ellipse at 50% 34%,#1b4cab 0%,#0f3a89 46%,#082a6b 100%);
- background-size:20px 20px,20px 20px,100px 100px,100px 100px,100% 100%}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:34px 20px 44px}
-header{text-align:center}
-.head{display:table;margin:0 auto}
-.out{font:700 24px/1 'Barlow Condensed',sans-serif;letter-spacing:.32em;color:transparent;-webkit-text-stroke:1px var(--w);padding-left:.32em}
-.bar{height:11px;margin:12px 0;background:repeating-linear-gradient(135deg,var(--w) 0 4px,transparent 4px 9px)}
-h1{margin:0;font:700 clamp(44px,12.5vw,112px)/.95 'Barlow Condensed','Arial Narrow','Roboto Condensed',sans-serif;letter-spacing:.01em}
-.co{margin:18px 0 0;font-size:17px}.dt{margin:2px 0 0;color:var(--mut);font-size:16px}
-nav{display:grid;gap:14px;margin-top:30px}
-.t{display:grid;grid-template-columns:82px 1fr;min-height:94px;background:rgba(6,30,86,.82);border:2px solid var(--w);color:var(--ink);text-decoration:none}
-.t:hover{background:rgba(255,255,255,.16)}.t:active{transform:translateY(1px)}
-.t:focus-visible{outline:3px solid #fff;outline-offset:4px}
-.ic{background:var(--w);color:var(--blue);display:flex;align-items:center;justify-content:center}
-.ic svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tx{padding:14px 16px;align-self:center}
-.tx b{display:block;font:700 27px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.01em}
-.tx span{display:block;margin-top:4px;color:var(--mut);font-size:16px}
-.adm{margin-top:28px;text-align:center;color:var(--mut);font-size:15px}
-.adm a{display:inline-block;margin-top:4px;padding:8px 4px;color:var(--ink);font-size:17px;font-weight:500}
-@media(min-width:720px){nav{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.t{grid-template-columns:1fr;grid-template-rows:88px 1fr;min-height:0}.tx{align-self:start}.wrap{padding-top:52px}}
+body{margin:0}main{max-width:1100px;margin:0 auto;padding:34px 16px 20px}
+header{text-align:center}header h1{margin:0;font-size:clamp(36px,9vw,72px);line-height:1}header h1::after{margin:8px auto 0}
+.st{height:6px;max-width:260px;margin:0 auto 8px;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.95),rgba(255,255,255,.95) 6px,transparent 6px,transparent 12px)}
+.co{margin:16px 0 2px;font-weight:700;font-size:18px;color:#e0f2fe}.dt{margin:0;color:#9db8de;font:500 14px 'JetBrains Mono',monospace}
+.sum{margin:28px auto;max-width:900px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;padding:14px 8px;background:var(--glass);border:1px solid var(--ln2);border-radius:16px;backdrop-filter:blur(12px)}
+.met{padding:4px 16px}.met+.met{border-left:1px solid var(--ln2)}
+@media(max-width:700px){.met+.met{border-left:0;border-top:1px solid var(--ln2);padding-top:12px}}
+.met small{display:block;color:#9db8de;font:500 12px 'JetBrains Mono',monospace}
+.met b{display:block;margin-top:2px;font:700 24px 'JetBrains Mono',monospace;color:#fff}.met span{font-size:13px;color:#fcd34d}
+.lg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:center;padding:4px 12px}
+.lg label{display:grid;gap:4px;font-size:13px;color:#9db8de}.lg input{width:220px;padding:9px 10px}
+.lg button,.out{font:700 14px 'Plus Jakarta Sans',sans-serif;padding:10px 18px;border:0;border-radius:8px;background:#fbbf24;color:#051329;cursor:pointer}
+.lg p{flex-basis:100%;margin:0;text-align:center;color:#fda4af;font-size:13px;min-height:1em}
+.out{background:transparent;color:#9db8de;border:1px solid var(--ln2);padding:6px 12px;font-size:12px;margin:6px auto 0;display:block}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px}
+.mod{--a:#f59e0b;display:flex;flex-direction:column;text-decoration:none;color:#fff;border:1px solid var(--ln2);border-radius:16px;overflow:hidden;background:rgba(5,19,41,.65);transition:transform .2s,border-color .2s}
+.mod:hover{transform:translateY(-4px);border-color:var(--a)}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:20px;background:#fff;border-bottom:4px solid var(--a)}
+.mi{width:48px;height:48px;border-radius:12px;background:#092047;color:var(--a);display:grid;place-items:center}
+.mi svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mc{font:700 11px 'JetBrains Mono',monospace;padding:4px 9px;border-radius:6px;background:rgba(15,23,42,.08);color:#1e293b}
+.mb{padding:18px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.mb h2{margin:0;font:800 18px/1.25 'Plus Jakarta Sans',sans-serif;letter-spacing:0;text-transform:none}.mb p{margin:8px 0 0;color:#9db8de;font-size:13px;line-height:1.5}
+.go{margin-top:18px;padding-top:12px;border-top:1px solid var(--ln2);color:var(--a);font-weight:700;font-size:13px}
+.adm{text-align:center;margin:30px 0 8px;color:#9db8de;font-size:13px}.adm a{display:inline-block;margin-top:8px;padding:12px 22px;border:1px solid rgba(56,189,248,.35);border-radius:10px;background:rgba(5,19,41,.85);color:#fff;font-weight:700;text-decoration:none}
+.adm a:hover{background:#f59e0b;color:#051329}
 </style></head><body>
-<svg id="bg" aria-hidden="true"></svg>
-<div class="wrap">
-<header><div class="head"><div class="out">SISTEM</div><div class="bar"></div><h1>MAINTENANCE</h1><div class="bar"></div></div><p class="co">PT Kharisma Alam Persada 2</p><p class="dt" id="dt"></p></header>
-<nav>
- <a class="t" href="index.html"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg></div><div class="tx"><b>Input work order maintenance</b><span>Catat job harian, lihat rekap dan lembur</span></div></a>
- <a class="t" href="hm_alat.html"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2"/></svg></div><div class="tx"><b>Input monitoring HM alat</b><span>HM, job, solar, dan service loader, excavator, kendaraan</span></div></a>
- <a class="t" href="hm_mesin.html"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M4 14h16M10 9v11"/></svg></div><div class="tx"><b>Input HM mesin</b><span>Semua unit mesin dalam satu tabel, khusus admin</span></div></a>
- <a class="t" href="mesin.html"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div><div class="tx"><b>Cek mesin</b><span>HM, spesifikasi, dan sisa umur sparepart</span></div></a>
+<main>
+<header><div class="st"></div><h1>Sistem maintenance</h1>
+<p class="co">PT Kharisma Alam Persada 2</p><p class="dt" id="dt"></p></header>
+
+<section class="sum" aria-label="Ringkasan hari ini">
+ <div class="met"><small>JOB DICATAT HARI INI</small><b id="m1">-</b><span id="s1"></span></div>
+ <div class="met"><small>UNIT ALAT BERAT & KENDARAAN</small><b id="m2">-</b><span id="s2"></span></div>
+ <div class="met"><small>STATUS HM HARIAN</small><b id="m3">-</b><span id="s3"></span></div>
+ <form class="lg" id="lg" hidden>
+  <label>Email<input id="em" type="email" autocomplete="username" required></label>
+  <label>Kata sandi<input id="pw" type="password" autocomplete="current-password" required></label>
+  <button type="submit">Masuk</button><p id="er" role="alert"></p>
+ </form>
+</section>
+
+<nav class="mods" aria-label="Menu utama">
+ <a class="mod" href="index.html" style="--a:#f59e0b"><div class="mh"><div class="mi"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg></div><span class="mc">MOD-01</span></div>
+  <div class="mb"><div><h2>Input work order maintenance</h2><p>Catat job harian, lihat rekap dan lembur</p></div><div class="go">Buka form WO</div></div></a>
+ <a class="mod" href="hm_alat.html" style="--a:#10b981"><div class="mh"><div class="mi"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2"/></svg></div><span class="mc">MOD-02</span></div>
+  <div class="mb"><div><h2>Input monitoring HM alat</h2><p>HM, job, solar, dan service loader, excavator, kendaraan</p></div><div class="go">Input HM dan solar</div></div></a>
+ <a class="mod" href="hm_mesin.html" style="--a:#22d3ee"><div class="mh"><div class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M4 14h16M10 9v11"/></svg></div><span class="mc">Khusus admin</span></div>
+  <div class="mb"><div><h2>Input HM mesin</h2><p>Semua unit mesin dalam satu tabel</p></div><div class="go">Buka tabel massal</div></div></a>
+ <a class="mod" href="mesin.html" style="--a:#a5b4fc"><div class="mh"><div class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div><span class="mc">MOD-04</span></div>
+  <div class="mb"><div><h2>Cek mesin</h2><p>HM, spesifikasi, dan sisa umur sparepart</p></div><div class="go">Lihat umur part</div></div></a>
 </nav>
 <div class="adm">Khusus admin<br><a href="impor.html">Impor data ke database</a></div>
-</div>
-<script>
-document.getElementById('dt').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-// Latar gambar teknik: bingkai ganda dan roda gigi garis, arsir, dan solid
-function gear(cx,cy,r,n,th,rot){let d='';const s=2*Math.PI/n;for(let i=0;i<n;i++){const a=rot+i*s;[[a-s*.28,r],[a-s*.18,r+th],[a+s*.18,r+th],[a+s*.28,r]].forEach(([t,q],j)=>{d+=(i+j?'L':'M')+(cx+q*Math.cos(t)).toFixed(1)+' '+(cy+q*Math.sin(t)).toFixed(1)})}return d+'Z'}
-const G=[[1,.05,.25,16,'h'],[.975,.3,.06,12,'f'],[.95,.4,.15,14,'o'],[0,.6,.2,14,'o'],[.07,.84,.12,12,'f'],[.1,1,.27,16,'h'],[.6,1,.11,12,'o'],[.27,0,.1,12,'o'],[.62,.07,.05,10,'f']];
-function draw(){const w=innerWidth,h=Math.max(innerHeight,document.body.scrollHeight),b=Math.max(w,innerHeight)*.5,e=w<600?12:28;
- let s=`<defs><pattern id="hh" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#f3f8ff" stroke-width="1.3"/></pattern></defs>`;
- s+=`<rect x="${e}" y="${e}" width="${w-2*e}" height="${h-2*e}" fill="none" stroke="#f3f8ff" stroke-opacity=".5" stroke-width="1.5"/><rect x="${e+8}" y="${e+8}" width="${w-2*e-16}" height="${h-2*e-16}" fill="none" stroke="#f3f8ff" stroke-opacity=".3" stroke-width="1"/>`;
- G.filter((g,i)=>w>=600||(i!==1&&i!==8)).forEach(([x,y,k,n,t],i)=>{const r=k*b,cx=x*w,cy=y*h,d=gear(cx,cy,r,n,r*.2,i*.3);
-  if(t==='f')s+=`<path d="${d}M${cx+r*.4} ${cy}a${r*.4} ${r*.4} 0 1 0 ${-r*.8} 0a${r*.4} ${r*.4} 0 1 0 ${r*.8} 0Z" fill="#f3f8ff" fill-rule="evenodd" opacity=".8"/>`;
-  else s+=`<g opacity="${t==='h'?.5:.42}"><path d="${d}" fill="${t==='h'?'url(#hh)':'none'}" stroke="#f3f8ff" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r*.62}" fill="none" stroke="#f3f8ff" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${r*.2}" fill="none" stroke="#f3f8ff" stroke-width="1.6"/></g>`});
- const el=document.getElementById('bg');el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.style.height=h+'px';el.style.position='absolute';el.innerHTML=s}
-draw();addEventListener('resize',draw);
+<button class="out" id="out" hidden>Keluar dari akun</button>
+</main>
+<script type="module">
+const $=s=>document.getElementById(s),C=(()=>{try{return JSON.parse(localStorage.getItem('jmcfg')||'{}')}catch(e){return{}}})(),FBU='https://www.gstatic.com/firebasejs/10.14.1/';
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Makassar'}).format(new Date());
+$('dt').textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Makassar',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+const set=(i,v,s)=>{$('m'+i).textContent=v;$('s'+i).textContent=s||''};
+const note=t=>{[1,2,3].forEach(i=>set(i,'-',t))};
+async function load(F,db){
+ const get=async(c,id)=>{const s=await F.getDoc(F.doc(db,c,id));return s.exists()?s.data():null};
+ const all=async(c,f,v)=>(await F.getDocs(f?F.query(F.collection(db,c),F.where(f,'==',v)):F.collection(db,c))).docs.map(d=>({id:d.id,...d.data()}));
+ const [day,alat,mesin]=await Promise.all([get('days',today).catch(()=>undefined),all('alat').catch(()=>null),all('mesin','vital',true).catch(()=>null)]);
+ if(day===undefined)set(1,'-','Tidak bisa dibaca');else{const n=Object.values((day||{}).jobs||{}).filter(j=>j&&!j.del).length;set(1,n,n?'baris laporan':'Belum ada job')}
+ if(!alat){set(2,'-','Tidak bisa dibaca');set(3,'-','Tidak bisa dibaca');return}
+ set(2,alat.length+' unit',alat.map(a=>String(a.n||a.id).trim()).slice(0,2).join(' / '));
+ const ym=today.slice(0,7),sudah=await Promise.all(alat.map(a=>get('alat_bulan',a.id+'_'+ym).then(d=>!!d&&(d.logs||[]).some(l=>l&&l.d===today&&+l.hm>0)).catch(()=>false)));
+ let tot=alat.length,ok=sudah.filter(Boolean).length;
+ (mesin||[]).filter(m=>m.area!=='KENDARAAN'&&!/^MS-KN-/.test(m.id)).forEach(m=>{tot++;if(m.hm_tgl===today)ok++});
+ set(3,Math.round(ok/tot*100)+'%',ok+' dari '+tot+' unit sudah diinput');
+}
+(async()=>{
+ if(!C.firebase||!C.firebase.apiKey){note('Konfigurasi Firebase belum ada');return}
+ try{
+  const[A,F,U]=await Promise.all([import(FBU+'firebase-app.js'),import(FBU+'firebase-firestore.js'),import(FBU+'firebase-auth.js')]);
+  const ap=A.initializeApp(C.firebase),db=F.getFirestore(ap),au=U.getAuth(ap);
+  $('out').onclick=()=>U.signOut(au);
+  $('lg').onsubmit=async e=>{e.preventDefault();$('er').textContent='';try{await U.signInWithEmailAndPassword(au,$('em').value.trim(),$('pw').value)}catch(x){$('er').textContent=/invalid|wrong|user-not-found/.test(x.code||'')?'Email atau kata sandi salah.':'Gagal masuk. Periksa koneksi lalu coba lagi.'}};
+  U.onAuthStateChanged(au,u=>{$('lg').hidden=!!u;$('out').hidden=!u;if(u){note('Memuat...');load(F,db).catch(()=>note('Gagal memuat data'))}else note('Masuk untuk melihat ringkasan')});
+ }catch(e){note('Gagal terhubung ke Firebase')}
+})();
 </script>
+<script src="blueprint.js"></script>
 </body></html>
