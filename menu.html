@@ -7,9 +7,11 @@
 body{margin:0}main{max-width:1100px;margin:0 auto;padding:34px 16px 20px}
 header{text-align:center}header h1{margin:0;font-size:clamp(36px,9vw,72px);line-height:1}header h1::after{margin:8px auto 0}
 .st{height:6px;max-width:260px;margin:0 auto 8px;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.95),rgba(255,255,255,.95) 6px,transparent 6px,transparent 12px)}
-.co{margin:16px 0 2px;font-weight:700;font-size:18px;color:#e0f2fe}.dt{margin:0;color:#9db8de;font:500 14px 'JetBrains Mono',monospace}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;margin-bottom:16px;border-radius:999px;background:rgba(14,165,233,.1);border:1px solid rgba(56,189,248,.3);color:#7dd3fc;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.2em}.chip svg{width:14px;height:14px;fill:none;stroke:#fbbf24;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.co{margin:18px 0 4px;font-weight:700;font-size:clamp(21px,3.4vw,30px);color:#e0f2fe}.dt{margin:0;color:#9db8de;font:500 clamp(15px,2.3vw,20px) 'JetBrains Mono',monospace}
+header .st,header h1::after{max-width:448px}header h1{letter-spacing:.06em}
 .sum{margin:28px auto;max-width:900px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;padding:14px 8px;background:var(--glass);border:1px solid var(--ln2);border-radius:16px;backdrop-filter:blur(12px)}
-.met{padding:4px 16px}.met+.met{border-left:1px solid var(--ln2)}
+.met{display:flex;align-items:center;gap:14px;padding:4px 16px}.mt{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 15%,transparent);border:1px solid color-mix(in srgb,var(--a) 35%,transparent);color:var(--a)}.mt svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.met+.met{border-left:1px solid var(--ln2)}
 @media(max-width:700px){.met+.met{border-left:0;border-top:1px solid var(--ln2);padding-top:12px}}
 .met small{display:block;color:#9db8de;font:500 12px 'JetBrains Mono',monospace}
 .met b{display:block;margin-top:2px;font:700 24px 'JetBrains Mono',monospace;color:#fff}.met span{font-size:13px;color:#fcd34d}
@@ -20,25 +22,32 @@ header{text-align:center}header h1{margin:0;font-size:clamp(36px,9vw,72px);line-
 .out{background:transparent;color:#9db8de;border:1px solid var(--ln2);padding:6px 12px;font-size:12px;margin:6px auto 0;display:block}
 .mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px}
 .mod{--a:#f59e0b;display:flex;flex-direction:column;text-decoration:none;color:#fff;border:1px solid var(--ln2);border-radius:16px;overflow:hidden;background:rgba(5,19,41,.65);transition:transform .2s,border-color .2s}
-.mod:hover{transform:translateY(-4px);border-color:var(--a)}
+.mod{transition:transform .25s,border-color .25s,box-shadow .25s}
+.mod:hover,.mod:focus-visible{transform:translateY(-8px) scale(1.04);border-color:var(--a);box-shadow:0 18px 40px -6px color-mix(in srgb,var(--a) 45%,transparent);z-index:2}
+.mod:hover .mh,.mod:focus-visible .mh{background:linear-gradient(135deg,var(--b),var(--a))}
+.mod .mi{transition:transform .25s,background .25s}.mod:hover .mi,.mod:focus-visible .mi{background:#020617;transform:scale(1.1)}
+.mod:hover .mc,.mod:focus-visible .mc{background:rgba(2,6,23,.22);color:#020617}
+.mod h2{transition:color .2s}.mod:hover h2,.mod:focus-visible h2{color:var(--b)}
+.go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.mod:hover .go svg,.mod:focus-visible .go svg{transform:translateX(4px)}
+@media(prefers-reduced-motion:reduce){.mod:hover,.mod:focus-visible,.mod:hover .mi,.mod:focus-visible .mi{transform:none}}
 .mh{display:flex;justify-content:space-between;align-items:center;padding:20px;background:#fff;border-bottom:4px solid var(--a)}
 .mi{width:48px;height:48px;border-radius:12px;background:#092047;color:var(--a);display:grid;place-items:center}
 .mi svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mc{font:700 11px 'JetBrains Mono',monospace;padding:4px 9px;border-radius:6px;background:rgba(15,23,42,.08);color:#1e293b}
 .mb{padding:18px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
 .mb h2{margin:0;font:800 18px/1.25 'Plus Jakarta Sans',sans-serif;letter-spacing:0;text-transform:none}.mb p{margin:8px 0 0;color:#9db8de;font-size:13px;line-height:1.5}
-.go{margin-top:18px;padding-top:12px;border-top:1px solid var(--ln2);color:var(--a);font-weight:700;font-size:13px}
+.go{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:12px;border-top:1px solid var(--ln2);color:var(--a);font-weight:700;font-size:13px}
 .adm{text-align:center;margin:30px 0 8px;color:#9db8de;font-size:13px}.adm a{display:inline-block;margin-top:8px;padding:12px 22px;border:1px solid rgba(56,189,248,.35);border-radius:10px;background:rgba(5,19,41,.85);color:#fff;font-weight:700;text-decoration:none}
 .adm a:hover{background:#f59e0b;color:#051329}
 </style></head><body>
 <main>
-<header><div class="st"></div><h1>Sistem maintenance</h1>
+<header><div class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>PLANT MAINTENANCE & FLEET PORTAL</div><div class="st"></div><h1>Sistem maintenance</h1>
 <p class="co">PT Kharisma Alam Persada 2</p><p class="dt" id="dt"></p></header>
 
 <section class="sum" aria-label="Ringkasan hari ini">
- <div class="met"><small>JOB DICATAT HARI INI</small><b id="m1">-</b><span id="s1"></span></div>
- <div class="met"><small>UNIT ALAT BERAT & KENDARAAN</small><b id="m2">-</b><span id="s2"></span></div>
- <div class="met"><small>STATUS HM HARIAN</small><b id="m3">-</b><span id="s3"></span></div>
+ <div class="met" style="--a:#fbbf24"><i class="mt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg></i><div><small>JOB DICATAT HARI INI</small><b id="m1">-</b><span id="s1"></span></div></div>
+ <div class="met" style="--a:#34d399"><i class="mt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16V8h10v8M13 11h4l3 3v2h-2"/><circle cx="7" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg></i><div><small>UNIT ALAT BERAT & KENDARAAN</small><b id="m2">-</b><span id="s2"></span></div></div>
+ <div class="met" style="--a:#22d3ee"><i class="mt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2"/></svg></i><div><small>STATUS HM HARIAN</small><b id="m3">-</b><span id="s3"></span></div></div>
  <form class="lg" id="lg" hidden>
   <label>Email<input id="em" type="email" autocomplete="username" required></label>
   <label>Kata sandi<input id="pw" type="password" autocomplete="current-password" required></label>
@@ -47,14 +56,14 @@ header{text-align:center}header h1{margin:0;font-size:clamp(36px,9vw,72px);line-
 </section>
 
 <nav class="mods" aria-label="Menu utama">
- <a class="mod" href="index.html" style="--a:#f59e0b"><div class="mh"><div class="mi"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg></div><span class="mc">MOD-01</span></div>
-  <div class="mb"><div><h2>Input work order maintenance</h2><p>Catat job harian, lihat rekap dan lembur</p></div><div class="go">Buka form WO</div></div></a>
- <a class="mod" href="hm_alat.html" style="--a:#10b981"><div class="mh"><div class="mi"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2"/></svg></div><span class="mc">MOD-02</span></div>
-  <div class="mb"><div><h2>Input monitoring HM alat</h2><p>HM, job, solar, dan service loader, excavator, kendaraan</p></div><div class="go">Input HM dan solar</div></div></a>
- <a class="mod" href="hm_mesin.html" style="--a:#22d3ee"><div class="mh"><div class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M4 14h16M10 9v11"/></svg></div><span class="mc">Khusus admin</span></div>
-  <div class="mb"><div><h2>Input HM mesin</h2><p>Semua unit mesin dalam satu tabel</p></div><div class="go">Buka tabel massal</div></div></a>
- <a class="mod" href="mesin.html" style="--a:#a5b4fc"><div class="mh"><div class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div><span class="mc">MOD-04</span></div>
-  <div class="mb"><div><h2>Cek mesin</h2><p>HM, spesifikasi, dan sisa umur sparepart</p></div><div class="go">Lihat umur part</div></div></a>
+ <a class="mod" href="index.html" style="--a:#f59e0b;--b:#fbbf24"><div class="mh"><div class="mi"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="1"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/></svg></div><span class="mc">MOD-01</span></div>
+  <div class="mb"><div><h2>Input work order maintenance</h2><p>Catat job harian, lihat rekap dan lembur</p></div><div class="go"><span>Buka form WO</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></a>
+ <a class="mod" href="hm_alat.html" style="--a:#10b981;--b:#34d399"><div class="mh"><div class="mi"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2"/></svg></div><span class="mc">MOD-02</span></div>
+  <div class="mb"><div><h2>Input monitoring HM alat</h2><p>HM, job, solar, dan service loader, excavator, kendaraan</p></div><div class="go"><span>Input HM dan solar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></a>
+ <a class="mod" href="hm_mesin.html" style="--a:#22d3ee;--b:#38bdf8"><div class="mh"><div class="mi"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M4 14h16M10 9v11"/></svg></div><span class="mc">Khusus admin</span></div>
+  <div class="mb"><div><h2>Input HM mesin</h2><p>Semua unit mesin dalam satu tabel</p></div><div class="go"><span>Buka tabel massal</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></a>
+ <a class="mod" href="mesin.html" style="--a:#a5b4fc;--b:#818cf8"><div class="mh"><div class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div><span class="mc">MOD-04</span></div>
+  <div class="mb"><div><h2>Cek mesin</h2><p>HM, spesifikasi, dan sisa umur sparepart</p></div><div class="go"><span>Lihat umur part</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></a>
 </nav>
 <div class="adm">Khusus admin<br><a href="impor.html">Impor data ke database</a></div>
 <button class="out" id="out" hidden>Keluar dari akun</button>
@@ -62,7 +71,7 @@ header{text-align:center}header h1{margin:0;font-size:clamp(36px,9vw,72px);line-
 <script type="module">
 const $=s=>document.getElementById(s),C=(()=>{try{return JSON.parse(localStorage.getItem('jmcfg')||'{}')}catch(e){return{}}})(),FBU='https://www.gstatic.com/firebasejs/10.14.1/';
 const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Makassar'}).format(new Date());
-$('dt').textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Makassar',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+$('dt').textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Makassar',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())+' \u2022 Operasional pabrik';
 const set=(i,v,s)=>{$('m'+i).textContent=v;$('s'+i).textContent=s||''};
 const note=t=>{[1,2,3].forEach(i=>set(i,'-',t))};
 async function load(F,db){

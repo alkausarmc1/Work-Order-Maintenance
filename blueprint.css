@@ -22,6 +22,19 @@ code,.mono,td.n,.hm{font-family:'JetBrains Mono',monospace}
 .bp-gear svg{position:absolute;top:-90px;right:-90px;width:380px;height:380px;color:rgba(125,211,252,.1);animation:bpspin 45s linear infinite}
 @keyframes bpspin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.bp-gear svg{animation:none}}
-body.bp .topbar{top:52px!important}
+body.bp .topbar{top:auto!important;right:auto!important;left:12px;bottom:12px}
 .bp-foot{margin-top:28px;padding:14px 16px 90px;border-top:1px solid rgba(148,197,255,.15);background:rgba(5,19,41,.7);font-size:12px;color:#9db8de;text-align:center}
 .bp-foot b{color:#fff}
+
+.bp-nav{position:relative;z-index:4;max-width:1100px;margin:18px auto 0;padding:0 16px}
+.bp-nav>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:var(--glass);border:1px solid var(--ln2);border-radius:16px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 32px -4px rgba(2,10,24,.65)}
+.bp-back{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:12px;background:#fff;color:#020617!important;font:800 14px 'Plus Jakarta Sans',sans-serif;text-decoration:none;transition:background .15s}
+.bp-back:hover{background:#fbbf24}.bp-back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bp-pg{display:flex;align-items:center;gap:10px}
+.bp-code{font:700 12px 'JetBrains Mono',monospace;padding:4px 10px;border-radius:5px;background:rgba(14,165,233,.2);border:1px solid rgba(56,189,248,.3);color:#fcd34d}
+.bp-pg b{font:700 16px 'Plus Jakarta Sans',sans-serif;color:#fff}
+body.bp a[href="menu.html"]:not(.bp-back){display:none!important}
+.bp-gear2{position:absolute;left:-80px;bottom:-80px;width:320px;height:320px;color:rgba(186,230,253,.08);animation:bpspin 60s linear infinite reverse}
+.bp-co{position:absolute;left:0;top:0;height:100%;display:none;flex-direction:column;justify-content:space-between;padding:70px 12px;font:10px 'JetBrains Mono',monospace;color:rgba(125,211,252,.25)}
+@media(min-width:1024px){.bp-co{display:flex}}
+@media(prefers-reduced-motion:reduce){.bp-gear2{animation:none}}
