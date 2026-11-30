@@ -39,6 +39,39 @@ input{font:inherit;color:var(--ink);padding:10px;border:1px solid var(--line);bo
 @media print{.noprint,.bar{display:none!important}body{background:#fff;padding:0}main{max-width:none;padding:0}.t{font-size:10px}.t td:first-child,.t th:first-child{position:static}.sh{break-after:avoid}.tw{break-inside:avoid;overflow:visible}}
 .note{background:#fff4d6;border:1px solid #e3c56a;border-radius:4px;padding:8px 10px;font-size:15px;margin:10px 0}.ok{background:#e3f1e8;border-color:#8fc3a2}.bad{background:#fbe4e1;border-color:#e0958e}
 </style><link rel="stylesheet" href="blueprint.css">
+<style id="clear-fix">
+#app .tabs button{background:rgba(255,255,255,.07);color:#e8f0fa;border:1px solid rgba(130,170,220,.45)}
+#app .tabs button:hover{background:rgba(255,255,255,.16)}
+#app .tabs button[aria-selected=true]{background:#f0a500;color:#14202b;border-color:#f0a500}
+#app .r input[data-id],#app .r input[data-rd]{background:#0d2142;color:#fff;border:1px solid #6f93bd;font-weight:500}
+#app .r input::placeholder{color:#7d93ad}
+#app .r input:focus{border-color:#f0a500;box-shadow:0 0 0 3px rgba(240,165,0,.3);outline:0}
+#app .r{border-bottom-color:rgba(130,170,220,.3)}
+#app .d.up{color:#7fe0aa}#app .d.wr{color:#ffc766}#app .d.er{color:#ff9d94}
+#app .d label{color:#e8f0fa}
+#app .note{background:rgba(240,165,0,.16);border-color:#b98200;color:#ffe2a8}
+#app .note.ok{background:rgba(40,130,85,.24);border-color:#3a9d6c;color:#a8efc7}
+#app .note.bad{background:rgba(220,60,50,.22);border-color:#d0554b;color:#ffb3ac}
+#app table.t{background:transparent;color:#e8f0fa;font-variant-numeric:tabular-nums}
+#app .tw{border:1px solid rgba(130,170,220,.3);border-radius:6px}
+#app .t th,#app .t td{background:#0d2142;color:#e8f0fa;border-color:rgba(130,170,220,.3)}
+#app .t tr:not(.ar):nth-child(even) td{background:#112a52}
+#app .t th{background:#1b3f73;color:#fff}
+#app .t tr.ar td{background:#2a5189;color:#fff}
+#app .t .z{color:#7d93ad}
+#app .t .wr{color:#ff9d94;background:#4a1a1a}
+#app .t .rd{background:#b3261e;color:#fff}
+#bar{background:rgba(7,17,36,.96);border-top:1px solid rgba(130,170,220,.35)}
+#bar span{color:#c4d3e3}
+@media print{
+#app .t th,#app .t td,#app .t tr:nth-child(even) td{background:#fff!important;color:#000!important;border-color:#999!important}
+#app .t th{background:#e6e9ec!important}
+#app .t tr.ar td{background:#d5dbe1!important}
+#app .t .rd{background:#f4b6b6!important}
+#app .t .wr{color:#b3261e!important}
+#app .tw{border:0}
+}
+</style>
 </head><body><main id="app"><p class="sub">Memuat...</p></main>
 <div class="bar" id="bar" hidden><div><span id="cnt"></span><button class="btn" id="sv">Simpan</button></div></div>
 <script type="module">
