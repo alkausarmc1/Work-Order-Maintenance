@@ -141,7 +141,7 @@ S.machines.forEach(m=>{if(!m.w)m.w=DEF[m.n]||{}});S.service=S.service||[];
 try{const u=JSON.parse(sessionStorage.getItem('hm_ui')||'{}');tab=u.tab||tab;mon=u.mon||mon;hf=u.hf||hf;rf=u.rf||rf;rt=u.rt||rt}catch(e){}
 const $=s=>document.querySelector(s),HARI=['Minggu','Senin','Selasa','Rabu','Kamis',"Jum'at",'Sabtu'],BLN=['JAN','FEB','MAR','APRIL','MEI','JUNI','JULI','AGUST','SEPT','OKT','NOV','DES'];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const n=(v,d=1)=>(+v).toLocaleString('en-US',{useGrouping:false,minimumFractionDigits:d,maximumFractionDigits:2}),mach=m=>S.machines.find(x=>x.n===m);
+const n=(v,d=1)=>(+v).toLocaleString('en-US',{useGrouping:false,minimumFractionDigits:d,maximumFractionDigits:Math.max(2,d)}),mach=m=>S.machines.find(x=>x.n===m);
 const sorted=m=>S.logs.map((l,i)=>({...l,i})).filter(l=>l.m===m).sort((a,b)=>a.d.localeCompare(b.d)||a.i-b.i);
 function shares(m,ks,tot){const mc=mach(m),ws=mc.w||{},fx=mc.fx||{},avg=mc.jobs.length?100/mc.jobs.length:1,T=tot>0?tot:0;if(!T)return ks.map(()=>1/ks.length);
  const isF=ks.map(k=>fx[k]!==undefined),fs=ks.map((k,i)=>isF[i]?Math.min(+fx[k],T):0),fsum=fs.reduce((a,b)=>a+b,0);
