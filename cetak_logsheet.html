@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="config.js"></script>
 <title>Cetak Logsheet</title>
 <style>
@@ -29,6 +29,18 @@ table.l td,table.l th{border-bottom:1px solid var(--line);padding:6px 4px;text-a
 @media print{body{background:#fff}main{padding:0;max-width:none}.noprint{display:none!important}#pv{margin:0;overflow:visible}#pv .ls-sheet{border:0;box-shadow:none;padding:0}}
 </style>
 <style id="lscss"></style>
+<link rel="stylesheet" href="blueprint.css">
+<style id="bp-cetak">
+.btn{background:#f0a500;color:#14202b;border:1px solid #ffd166}.btn:hover{background:#ffb81f}
+.btn.s{background:var(--glass);color:var(--ink);border:1px solid var(--ln2)}.btn.s:hover{border-color:#f0a500;background:rgba(240,165,0,.18)}
+.bad{color:#fda4af}
+.pill{color:#e6f1ff}.pill.o{background:rgba(16,185,129,.2);border-color:#34d399;color:#6ee7b7}.pill.w{background:rgba(251,191,36,.18);border-color:#fbbf24;color:#fde68a}.pill.x{background:rgba(244,63,94,.2);border-color:#fb7185;color:#fda4af}
+table.l th{color:#7dd3fc;text-align:left}
+label.f{font:700 12px 'JetBrains Mono',monospace;color:#bae0ff}
+/* lembar logsheet tetap putih, garis hitam, tidak ikut tema */
+.ls-sheet td,.ls-sheet th{border-color:#000!important;color:#000!important}
+@media print{html body{background:#fff!important;color:#000!important}.bp-top,.bp-nav,.bp-gear,.bp-foot{display:none!important}}
+</style>
 </head>
 <body>
 <main>
@@ -98,5 +110,6 @@ function blanko(){
  setTimeout(()=>window.print(),150);
 }
 </script>
+<script src="blueprint.js"></script>
 </body>
 </html>
