@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="config.js"></script>
+<title>Logsheet &amp; P2H Operator</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#667085;--ac:#d98200;--ln:#d6dae1;--ok:#15803d;--bad:#c62828}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mu:#98a2b3;--ac:#f0a500;--ln:#2e3744;--ok:#4ade80;--bad:#fb7185}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:12px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
+#app{max-width:520px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 4px}
+.mu{color:var(--mu);font-size:14px}
+label.f{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:11px}
+textarea{min-height:64px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--ac);color:#111;font:700 16px system-ui,sans-serif}
+.btn.s{background:transparent;color:var(--tx);border:1px solid var(--ln)}
+.btn:disabled{opacity:.5}
+.big{font-size:22px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;display:flex;align-items:center;gap:8px;border:1px solid var(--ln);border-radius:999px;padding:9px 14px;font-weight:500;background:var(--bg)}
+.chips input{width:auto;margin:0}
+.chips label.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,transparent)}
+.job{border-top:1px solid var(--ln);margin-top:10px;padding-top:8px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.msg{margin-top:10px;font-size:14px;min-height:20px}
+a{color:var(--ac)}
+.it{display:grid;grid-template-columns:26px 1fr 58px;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--ln)}
+.it:first-of-type{border-top:0}
+.it .no{color:var(--mu);font-size:13px;text-align:center}
+.it .tg{height:40px;border-radius:10px;border:1px solid var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok);font:700 20px system-ui}
+.it.t .tg{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.it .nt{grid-column:2/4;display:none;margin-top:2px}.it.t .nt{display:block}
+.gh{display:flex;justify-content:space-between;align-items:baseline}
+.cnt{font-size:13px;color:var(--ok)}.cnt.x{color:var(--bad);font-weight:700}
+.sum{background:color-mix(in srgb,var(--ac) 12%,transparent);border:1px solid var(--ac);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app"><p class="mu">Memuat...</p></div>
+<script src="logsheet_tpl.js"></script>
+<script type="module">
+const FBU='https://www.gstatic.com/firebasejs/10.14.1/';
+const $=s=>document.querySelector(s),app=$('#app'),esc=LS.esc;
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const num=(v,d=1)=>(+v).toLocaleString('en-US',{useGrouping:false,minimumFractionDigits:d,maximumFractionDigits:d});
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const tmin=x=>{const p=(x||'').split(':');return p.length<2||!p[0]?null:+p[0]*60+ +p[1]};
+const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const SHIFT={'1':['07:00','17:00'],'2':['17:00','07:00']};
+
+let C=null;try{C=(JSON.parse(localStorage.getItem('jmcfg')||'{}')).firebase}catch(e){}
+if(!C||!C.apiKey){app.innerHTML='<div class="card"><h2>Belum tersambung</h2><p class="mu">Konfigurasi Firebase tidak ditemukan. Pastikan file config.js ada di folder yang sama.</p></div>';throw new Error('no config')}
+const FB=window.__FBMOCK||await (async()=>{const[A,F,U]=await Promise.all([import(FBU+'firebase-app.js'),import(FBU+'firebase-firestore.js'),import(FBU+'firebase-auth.js')]);return{A,F,U}})();
+const {A,F,U}=FB;
+const ap=A.initializeApp(C),db=F.getFirestore(ap),au=U.getAuth(ap);
+const st={user:null,nama:'',machines:[],mc:null,I:null,awal:0,run:null,jobs:[],JT:{},LK:{}};
+
+let kodeQR=new URLSearchParams(location.search).get('k')||'';
+if(kodeQR)localStorage.setItem('op_kode',kodeQR);else kodeQR=localStorage.getItem('op_kode')||'';
+let booted=false;
+U.onAuthStateChanged(au,async u=>{
+ if(!u){try{await U.signInAnonymously(au)}catch(e){blocked('Tidak bisa tersambung ke server: '+(e.message||e)+'. Cek sinyal lalu muat ulang halaman.')}return}
+ if(booted)return;booted=true;st.user=u;
+ try{
+  st.nama=localStorage.getItem('op_nama')||'';
+  try{st.LK=JSON.parse(localStorage.getItem('op_lok')||'{}')}catch(e){}
+  await start();
+ }catch(e){blocked('Gagal memuat: '+(e.message||e))}
+});
+function blocked(t){app.innerHTML=`<div class="card"><h2>Tidak bisa dilanjutkan</h2><p class="mu">${esc(t)}</p><button class="btn s" onclick="location.reload()">Muat ulang</button></div>`}
+
+async function start(){
+ const snap=await F.getDocs(F.collection(db,'alat'));
+ st.machines=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.urut||0)-(b.urut||0));
+ const q=new URLSearchParams(location.search).get('m');
+ const mc=q&&st.machines.find(m=>m.id===q||slug(m.n)===slug(q)||m.n===q);
+ if(mc)await openMachine(mc);else pickUI();
+}
+function pickUI(){
+ app.innerHTML=`<div class="card"><h1>Pilih unit</h1><p class="mu">Atau scan QR yang ada di unit.</p>${st.machines.map(m=>`<button class="btn s" data-id="${esc(m.id)}">${esc(m.n)}</button>`).join('')}</div>`;
+ app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openMachine(st.machines.find(m=>m.id===b.dataset.id)));
+}
+async function lastHM(mc){
+ let hm=+mc.hm||0;
+ const a=await F.getDocs(F.query(F.collection(db,'alat_bulan'),F.where('mesin_id','==',mc.id)));
+ a.docs.forEach(d=>(d.data().logs||[]).forEach(l=>{if(+l.hm>hm)hm=+l.hm}));
+ try{const p=await F.getDocs(F.query(F.collection(db,'logsheet'),F.where('mesin_id','==',mc.id),F.where('status','==','selesai')));p.docs.forEach(d=>{if(+d.data().hmAkhir>hm)hm=+d.data().hmAkhir})}catch(e){}
+ return Math.round(hm*10)/10;
+}
+async function findRun(mc){
+ try{const p=await F.getDocs(F.query(F.collection(db,'logsheet'),F.where('mesin_id','==',mc.id),F.where('status','==','berjalan')));
+  const L=p.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.ts&&b.ts.seconds)||0)-((a.ts&&a.ts.seconds)||0));return L[0]||null}catch(e){return null}
+}
+async function openMachine(mc){
+ app.innerHTML='<p class="mu">Memuat unit...</p>';
+ st.mc=mc;st.I=LS.info(mc);st.run=await findRun(mc);st.awal=st.run?+st.run.hmAwal:await lastHM(mc);st.jobs=[];st.JT={};
+ st.run?endUI():startUI();
+}
+const head=()=>{const mc=st.mc;return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><div><h1>${esc(mc.n)}</h1><div class="mu">${st.machines.length>1?'<a href="?" id="ch">ganti unit</a>':''}</div></div></div>
+ <div style="margin-top:12px" class="mu">${st.I.u} Awal</div><div class="big">${num(st.awal)}</div></div>`};
+function wireHead(){const ch=$('#ch');if(ch)ch.onclick=e=>{e.preventDefault();pickUI()}}
+
+/* ---------- daftar periksa ---------- */
+function chk(g,title,items,vals){
+ const v=vals||'';
+ return `<div class="card" data-g="${g}"><div class="gh"><h2>${g}. ${title}</h2><span class="cnt" id="cn${g}">Semua baik</span></div><p class="mu" style="margin:0 0 4px">Ketuk tanda untuk mengubah. \u2713 = baik, \u2717 = tidak baik.</p>
+ ${items.map((t,i)=>{const bad=v.charAt(i)==='T';return `<div class="it${bad?' t':''}" data-i="${i}"><span class="no">${i+1}</span><span>${esc(t)}</span><button type="button" class="tg">${bad?'\u2717':'\u2713'}</button><input class="nt" placeholder="Apa temuannya?" autocomplete="off"></div>`}).join('')}</div>`;
+}
+function wireChk(){
+ app.querySelectorAll('.it .tg').forEach(b=>b.onclick=()=>{const it=b.closest('.it');it.classList.toggle('t');b.textContent=it.classList.contains('t')?'\u2717':'\u2713';cnt(it.closest('[data-g]'));if(it.classList.contains('t'))it.querySelector('.nt').focus()});
+ app.querySelectorAll('[data-g]').forEach(cnt);
+}
+function cnt(card){const n=card.querySelectorAll('.it.t').length,e=card.querySelector('.cnt');e.textContent=n?n+' tidak baik':'Semua baik';e.className='cnt'+(n?' x':'')}
+function readChk(g,items){
+ let s='',te=[],bad=false;
+ const card=app.querySelector(`[data-g="${g}"]`);
+ items.forEach((t,i)=>{const it=card.querySelector(`.it[data-i="${i}"]`);if(it.classList.contains('t')){s+='T';const n=it.querySelector('.nt').value.trim();if(!n)bad=true;te.push(g+(i+1)+': '+(n||'?'))}else s+='B'});
+ return{s,te,bad};
+}
+
+/* ---------- mulai shift ---------- */
+function startUI(){
+ const T=LS.TPL[st.I.t];
+ app.innerHTML=head()+`<div class="sum"><b>Mulai shift</b><br>Isi pemeriksaan sebelum bekerja (P2H). Semua sudah terisi baik, ubah hanya yang tidak baik.</div>
+ <div class="card"><label class="f" style="margin-top:0">Nama ${st.I.drv?'driver':'operator'}</label><input id="nm" value="${esc(st.nama)}" autocomplete="off">
+ <div class="r2"><div><label class="f">Tanggal</label><input type="date" id="dt" value="${today()}"></div><div><label class="f">Shift</label><select id="sh"><option value="1">Shift 1 (07-17)</option><option value="2">Shift 2 (17-07)</option></select></div></div></div>
+ ${chk('A','PEMERIKSAAN SEBELUM MESIN HIDUP',T.A)}${chk('B','PEMERIKSAAN PERLENGKAPAN',T.B)}${chk('C','PEMERIKSAAN MESIN HIDUP',T.C)}
+ <button class="btn" id="go">Mulai shift</button><div class="msg bad" id="er"></div>`;
+ wireHead();wireChk();$('#go').onclick=sendStart;
+}
+async function sendStart(){
+ const er=$('#er');er.textContent='';const T=LS.TPL[st.I.t];
+ const nm=$('#nm').value.trim(),d=$('#dt').value,sh=$('#sh').value;
+ if(!nm){er.textContent='Isi nama.';return}if(!d){er.textContent='Isi tanggal.';return}
+ const A_=readChk('A',T.A),B_=readChk('B',T.B),C_=readChk('C',T.C);
+ if(A_.bad||B_.bad||C_.bad){er.textContent='Ada item tidak baik yang belum diberi keterangan temuan.';return}
+ const btn=$('#go');btn.disabled=true;btn.textContent='Mengirim...';
+ try{
+  const ref=await F.addDoc(F.collection(db,'logsheet'),{mesin_id:st.mc.id,m:st.mc.n,d,shift:sh,op:nm,u:st.I.u,hmAwal:st.awal,p2h:{A:A_.s,B:B_.s,C:C_.s},temuan:[...A_.te,...B_.te,...C_.te],status:'berjalan',kode:kodeQR,uid:st.user.uid,ts:F.serverTimestamp()});
+  localStorage.setItem('op_nama',nm);st.nama=nm;
+  st.run={id:ref.id,mesin_id:st.mc.id,m:st.mc.n,d,shift:sh,op:nm,hmAwal:st.awal,p2h:{A:A_.s,B:B_.s,C:C_.s},temuan:[...A_.te,...B_.te,...C_.te],status:'berjalan'};
+  app.innerHTML=head()+`<div class="card"><h1 class="ok">Shift dimulai \u2714</h1><p class="mu">P2H tersimpan${st.run.temuan.length?' ('+st.run.temuan.length+' temuan dilaporkan)':''}. Scan QR lagi di akhir shift untuk mengisi laporan pemakaian.</p><button class="btn" id="nx">Lanjut isi akhir shift</button></div>`;
+  wireHead();$('#nx').onclick=()=>{st.jobs=[];st.JT={};endUI()};
+ }catch(e){btn.disabled=false;btn.textContent='Mulai shift';er.textContent=/permission|insufficient/i.test(e.message||'')?'Kode QR tidak valid atau sudah diganti. Scan ulang QR yang ditempel di unit.':'Gagal mengirim: '+(e.message||e)+'. Cek sinyal lalu coba lagi.'}
+}
+
+/* ---------- akhir shift ---------- */
+function shiftTimes(){return SHIFT[st.run.shift]||SHIFT['1']}
+function splitTimes(){
+ const js=st.jobs,[a,b]=[$('#sa').value,$('#sb').value],x=tmin(a),y=tmin(b);
+ if(!js.length||x===null||y===null)return;
+ const tot=(y-x+1440)%1440||1440,k=js.length;
+ js.forEach((j,i)=>{const s=x+Math.round(tot*i/k/15)*15,e=i===k-1?x+tot:x+Math.round(tot*(i+1)/k/15)*15;st.JT[j]={...(st.JT[j]||{}),a:hhmm(s),b:hhmm(e)}});
+}
+function endUI(){
+ const r=st.run,T=LS.TPL[st.I.t],u=st.I.u,all=st.mc.jobs||[];
+ const tm=r.temuan&&r.temuan.length?'<br>Temuan: '+r.temuan.map(esc).join('; '):'';
+ app.innerHTML=head()+`<div class="sum"><b>Akhir shift</b> \u2022 ${esc(LS.tgl(r.d))} \u2022 Shift ${esc(r.shift)}<br>P2H awal sudah tersimpan.${tm}</div>
+ ${chk('D','PEMERIKSAAN SETELAH OPERASI',T.D)}
+ <div class="card"><h2>${u} Akhir</h2><input id="hm" type="text" inputmode="decimal" autocomplete="off" placeholder="contoh ${num(st.awal+8)}"><div class="msg" id="hi"></div></div>
+ <div class="card"><h2>Pekerjaan</h2><div class="chips" id="ch2">${all.map(j=>`<label data-j="${esc(j)}"><input type="checkbox" value="${esc(j)}">${esc(j)}</label>`).join('')}</div>
+ <label class="f">Pekerjaan lain (opsional, pisahkan dengan koma)</label><input id="jl" autocomplete="off">
+ <div class="r2"><div><label class="f">Jam shift dari</label><input type="time" id="sa" value="${shiftTimes()[0]}"></div><div><label class="f">sampai</label><input type="time" id="sb" value="${shiftTimes()[1]}"></div></div>
+ <div id="jt"></div></div>
+ <div class="card"><h2>BBM &amp; Oli</h2><p class="mu" style="margin:0">Isi kalau ada pengisian. Kosongkan kalau tidak ada.</p>
+ <div class="r2"><div><label class="f">Pengisian BBM 1: ${u}</label><input id="h1" inputmode="decimal"></div><div><label class="f">Liter</label><input id="l1" inputmode="decimal"></div></div>
+ <div class="r2"><div><label class="f">Pengisian BBM 2: ${u}</label><input id="h2" inputmode="decimal"></div><div><label class="f">Liter</label><input id="l2" inputmode="decimal"></div></div>
+ <div class="r2"><div><label class="f">Oli: ${u}</label><input id="ho" inputmode="decimal"></div><div><label class="f">Liter</label><input id="lo_" inputmode="decimal"></div></div></div>
+ <div class="card"><label class="f" style="margin-top:0">Catatan temuan lain (opsional)</label><textarea id="ct" placeholder="mis. ada kebocoran oli, perlu dicek"></textarea></div>
+ <button class="btn" id="go">Kirim laporan</button><div class="msg bad" id="er"></div>
+ <button class="btn s" id="cx">Batalkan shift ini (salah mulai)</button>`;
+ wireHead();wireChk();
+ ['#hm','#h1','#l1','#h2','#l2','#ho','#lo_'].forEach(s=>$(s).oninput=e=>{fix1(e.target);if(s==='#hm')hmInfo()});
+ $('#sa').onchange=$('#sb').onchange=()=>{splitTimes();jobsUI()};
+ $('#ch2').onchange=selJobs;$('#jl').onchange=selJobs;
+ $('#go').onclick=sendEnd;$('#cx').onclick=cancelRun;
+}
+function fix1(e){let v=e.value.replace(',','.').replace(/[^0-9.]/g,'');const p=v.split('.');v=p[0]+(p.length>1?'.'+p.slice(1).join('').slice(0,1):'');if(v!==e.value)e.value=v}
+function hmInfo(){
+ const u=st.I.u,h=parseFloat($('#hm').value),el=$('#hi');
+ if(isNaN(h)){el.textContent='';return}
+ const d=h-st.awal;
+ if(d<0){el.className='msg bad';el.textContent=u+' Akhir lebih kecil dari '+u+' Awal ('+num(st.awal)+').'}
+ else if(u==='HM'&&d>24){el.className='msg bad';el.textContent='Pemakaian '+num(d)+' jam, lebih dari 24 jam. Cek lagi angkanya.'}
+ else{el.className='msg ok';el.textContent='Pemakaian: '+num(d)+' '+u}
+}
+function selJobs(){
+ const chkd=[...document.querySelectorAll('#ch2 input:checked')].map(x=>x.value);
+ const extra=($('#jl').value||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean);
+ const want=[...new Set(chkd.concat(extra))],kept=st.jobs.filter(j=>want.includes(j));
+ st.jobs=kept.concat(want.filter(j=>!kept.includes(j)));
+ document.querySelectorAll('#ch2 label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));
+ splitTimes();jobsUI();
+}
+function jobsUI(){
+ const el=$('#jt');if(!st.jobs.length){el.innerHTML='';return}
+ el.innerHTML='<p class="mu" style="margin:12px 0 0">Jam dan lokasi tiap pekerjaan (jam terisi otomatis dari jam shift, boleh diubah).</p>'+
+  st.jobs.map((j,i)=>{const t=st.JT[j]||{};return `<div class="job"><b>${i+1}. ${esc(j)}</b><div class="r2"><div><label class="f">Dari jam</label><input type="time" data-i="${i}" data-k="a" value="${t.a||''}"></div><div><label class="f">Sampai jam</label><input type="time" data-i="${i}" data-k="b" value="${t.b||''}"></div></div><label class="f">Lokasi kerja</label><input data-i="${i}" data-k="lok" value="${esc(t.lok!==undefined?t.lok:(st.LK[j]||''))}" autocomplete="off"></div>`}).join('');
+ el.querySelectorAll('input').forEach(x=>x.onchange=()=>{const j=st.jobs[+x.dataset.i];(st.JT[j]=st.JT[j]||{})[x.dataset.k]=x.value});
+}
+async function sendEnd(){
+ const er=$('#er');er.textContent='';const T=LS.TPL[st.I.t],u=st.I.u;
+ const raw=$('#hm').value.trim().replace(',','.'),h=parseFloat(raw);
+ if(isNaN(h)){er.textContent='Isi '+u+' Akhir.';return}
+ if(Math.abs(h*10-Math.round(h*10))>1e-6){er.textContent=u+' Akhir hanya boleh 1 angka di belakang koma.';return}
+ if(h<st.awal){er.textContent=u+' Akhir ('+num(h)+') lebih kecil dari '+u+' Awal ('+num(st.awal)+').';return}
+ selJobs();
+ if(!st.jobs.length){er.textContent='Pilih minimal satu pekerjaan.';return}
+ const jobs=st.jobs.map(j=>{const t=st.JT[j]||{};return{ket:j,a:t.a||'',b:t.b||'',lok:(t.lok!==undefined?t.lok:(st.LK[j]||'')).trim()}});
+ if(jobs.some(j=>!j.a||!j.b)){er.textContent='Lengkapi jam dari dan sampai tiap pekerjaan.';return}
+ const D_=readChk('D',T.D);if(D_.bad){er.textContent='Ada item tidak baik yang belum diberi keterangan temuan.';return}
+ const gv=s=>{const v=$(s).value.trim().replace(',','.');return v===''?null:parseFloat(v)};
+ const bbm={h1:gv('#h1'),l1:gv('#l1'),h2:gv('#h2'),l2:gv('#l2'),ho:gv('#ho'),lo:gv('#lo_')};
+ for(const k in bbm){if(bbm[k]===null)delete bbm[k];else if(isNaN(bbm[k])||bbm[k]<0){er.textContent='Isi BBM atau oli tidak valid.';return}}
+ const sol=Math.round(((bbm.l1||0)+(bbm.l2||0))*10)/10,dif=h-st.awal;
+ if(u==='HM'&&dif>24&&!confirm('Pemakaian '+num(dif)+' jam lebih dari 24 jam. Tetap kirim?'))return;
+ if(!confirm('Kirim laporan?\n'+st.mc.n+'\n'+u+' Awal '+num(st.awal)+' \u2192 Akhir '+num(h)+' (pakai '+num(dif)+')'))return;
+ const ct=$('#ct').value.trim(),te=[...(st.run.temuan||[]),...D_.te];if(ct)te.push('Cat: '+ct);
+ const btn=$('#go');btn.disabled=true;btn.textContent='Mengirim...';
+ try{
+  await F.updateDoc(F.doc(db,'logsheet',st.run.id),{p2h:{...(st.run.p2h||{}),D:D_.s},temuan:te,hmAkhir:Math.round(h*10)/10,jobs,bbm,sol,cat:ct,status:'selesai',tsEnd:F.serverTimestamp()});
+  jobs.forEach(j=>{if(j.lok)st.LK[j.ket]=j.lok});localStorage.setItem('op_lok',JSON.stringify(st.LK));
+  app.innerHTML=head().replace(/<div style="margin-top:12px"[\s\S]*$/,'</div>')+`<div class="card"><h1 class="ok">Laporan terkirim \u2714</h1><p class="mu">Menunggu dicek admin.</p><p><b>${esc(st.mc.n)}</b><br>${esc(LS.tgl(st.run.d))} \u2022 Shift ${esc(st.run.shift)}<br>${u} Akhir: <b>${num(h)}</b> (pakai ${num(dif)})${sol>0?'<br>Solar: '+num(sol)+' L':''}${te.length?'<br>Temuan: '+te.length:''}</p><p class="mu">${jobs.map(j=>esc(j.ket)+' '+j.a+'\u2013'+j.b).join('<br>')}</p></div>`;
+ }catch(e){btn.disabled=false;btn.textContent='Kirim laporan';er.textContent='Gagal mengirim: '+(e.message||e)+'. Cek sinyal lalu coba lagi.'}
+}
+async function cancelRun(){
+ if(!confirm('Batalkan shift ini? Data P2H yang sudah dikirim tidak dipakai.'))return;
+ try{await F.updateDoc(F.doc(db,'logsheet',st.run.id),{status:'dibatalkan'});st.run=null;st.awal=await lastHM(st.mc);startUI()}
+ catch(e){$('#er').textContent='Gagal membatalkan: '+(e.message||e)}
+}
+</script>
+</body>
+</html>

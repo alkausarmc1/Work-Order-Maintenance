@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="config.js"></script>
+<title>Cetak Logsheet</title>
+<style>
+:root{--bg:#eef1f4;--ink:#14202b;--mut:#51606d;--line:#c9d2da;--ac:#2f5d8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 12px 40px}
+h1{font-size:24px;margin:4px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0}
+label.f{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:560px){.r3{grid-template-columns:1fr}}
+.btn{border:0;background:var(--ac);color:#fff;font:700 16px system-ui;padding:11px 16px;border-radius:8px;cursor:pointer;margin:10px 8px 0 0}
+.btn.s{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.mu{color:var(--mut);font-size:14px}.bad{color:#c62828}
+table.l{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+table.l td,table.l th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+.pill.o{background:#e3f1e8;border-color:#8fc3a2}.pill.w{background:#fff4d6;border-color:#e3c56a}.pill.x{background:#fde4e4;border-color:#e59a9a}
+#pv{margin-top:14px;overflow:auto}
+#pv .ls-sheet{border:1px solid #888;padding:6mm;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+@media print{body{background:#fff}main{padding:0;max-width:none}.noprint{display:none!important}#pv{margin:0;overflow:visible}#pv .ls-sheet{border:0;box-shadow:none;padding:0}}
+</style>
+<style id="lscss"></style>
+</head>
+<body>
+<main>
+<div class="noprint" id="ui"><p class="mu">Memuat...</p></div>
+<div id="pv"></div>
+</main>
+<script src="logsheet_tpl.js"></script>
+<script type="module">
+const FBU='https://www.gstatic.com/firebasejs/10.14.1/';
+const $=s=>document.querySelector(s),ui=$('#ui'),esc=LS.esc;
+document.getElementById('lscss').textContent=LS.CSS;
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+let C=null;try{C=(JSON.parse(localStorage.getItem('jmcfg')||'{}')).firebase}catch(e){}
+if(!C||!C.apiKey){ui.innerHTML='<div class="card"><b>Belum tersambung.</b> Buka <a href="sambungkan.html">sambungkan.html</a> dulu.</div>';throw new Error('no config')}
+const FB=window.__FBMOCK||await(async()=>{const[A,F,U]=await Promise.all([import(FBU+'firebase-app.js'),import(FBU+'firebase-firestore.js'),import(FBU+'firebase-auth.js')]);return{A,F,U}})();
+const{A,F,U}=FB;const ap=A.initializeApp(C),db=F.getFirestore(ap),au=U.getAuth(ap);
+let machines=[],docs=[];
+const ST={berjalan:['Berjalan','w'],selesai:['Menunggu cek','w'],disetujui:['Disetujui','o'],ditolak:['Ditolak','x'],dibatalkan:['Batal','x']};
+
+function loginUI(msg){
+ ui.innerHTML=`<h1>Cetak Logsheet</h1><div class="card"><p class="mu">Masuk dengan akun admin.</p><label class="f">Email</label><input id="e" type="email" autocomplete="username"><label class="f">Password</label><input id="p" type="password" autocomplete="current-password"><button class="btn" id="b">Masuk</button><p class="bad" id="m">${esc(msg||'')}</p></div>`;
+ $('#b').onclick=async()=>{try{await U.signInWithEmailAndPassword(au,$('#e').value.trim(),$('#p').value)}catch(e){$('#m').textContent='Email atau password salah.'}};
+}
+U.onAuthStateChanged(au,async u=>{
+ if(!u||u.isAnonymous){loginUI();return}
+ try{
+  const r=await F.getDoc(F.doc(db,'users',u.uid));
+  if(!(r.exists()&&r.data().role==='admin')){ui.innerHTML='<div class="card"><b>Halaman ini khusus admin.</b><br><button class="btn s" id="o">Keluar</button></div>';$('#o').onclick=()=>U.signOut(au);return}
+  const s=await F.getDocs(F.collection(db,'alat'));
+  machines=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.urut||0)-(b.urut||0));
+  main();
+  const id=new URLSearchParams(location.search).get('id');
+  if(id){const d=await F.getDoc(F.doc(db,'logsheet',id));if(d.exists()){docs=[{id,...d.data()}];$('#fd').value=d.data().d;$('#td').value=d.data().d;list(true)}}
+ }catch(e){ui.innerHTML='<div class="card bad">Gagal memuat: '+esc(e.message||e)+'</div>'}
+});
+function main(){
+ ui.innerHTML=`<h1>Cetak Logsheet</h1><div class="card"><div class="r3"><div><label class="f">Unit</label><select id="un"><option value="">Semua unit</option>${machines.map(m=>`<option value="${esc(m.id)}">${esc(m.n)}</option>`).join('')}</select></div><div><label class="f">Dari tanggal</label><input type="date" id="fd" value="${today()}"></div><div><label class="f">Sampai tanggal</label><input type="date" id="td" value="${today()}"></div></div>
+ <button class="btn" id="sh">Tampilkan</button><button class="btn s" id="bl">Cetak blanko (kosong)</button><a href="menu.html" class="btn s" style="text-decoration:none;display:inline-block">Menu</a><p class="mu" id="ms"></p><div id="ls"></div></div>`;
+ $('#sh').onclick=()=>load();$('#bl').onclick=blanko;
+}
+async function load(){
+ $('#ms').textContent='Memuat...';
+ try{
+  const f=$('#fd').value,t=$('#td').value;if(!f||!t){$('#ms').textContent='Isi tanggal.';return}
+  const s=await F.getDocs(F.query(F.collection(db,'logsheet'),F.where('d','>=',f),F.where('d','<=',t)));
+  const un=$('#un').value;
+  docs=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=='dibatalkan'&&(!un||x.mesin_id===un)).sort((a,b)=>(a.d||'').localeCompare(b.d||'')||String(a.m).localeCompare(String(b.m))||String(a.shift).localeCompare(String(b.shift)));
+  list();
+ }catch(e){$('#ms').textContent='Gagal memuat: '+(e.message||e)}
+}
+function list(pre){
+ $('#ms').textContent=docs.length?docs.length+' logsheet ditemukan. Hilangkan centang untuk yang tidak dicetak.':'Tidak ada logsheet pada rentang ini.';
+ $('#ls').innerHTML=docs.length?`<table class="l"><tr><th></th><th>Tanggal</th><th>Unit</th><th>Shift</th><th>Operator</th><th>Status</th><th>P2H</th></tr>${docs.map((x,i)=>{const s=ST[x.status]||[x.status,'w'],tm=(x.temuan||[]).length;return `<tr><td><input type="checkbox" class="ck" data-i="${i}" checked style="width:auto"></td><td>${esc(x.d)}</td><td>${esc(x.m)}</td><td>${esc(x.shift)}</td><td>${esc(x.op||'')}</td><td><span class="pill ${s[1]}">${s[0]}</span></td><td>${tm?'<b class="bad">'+tm+' temuan</b>':'Baik'}</td></tr>`}).join('')}</table><button class="btn" id="pr">Cetak terpilih</button><button class="btn s" id="pvb">Lihat pratinjau</button>`:'';
+ if(docs.length){$('#pr').onclick=()=>{draw(sel());setTimeout(()=>window.print(),150)};$('#pvb').onclick=()=>draw(sel())}
+ if(pre)draw(docs);
+}
+const sel=()=>[...document.querySelectorAll('.ck:checked')].map(c=>docs[+c.dataset.i]);
+function toSheet(x){
+ const m=machines.find(k=>k.id===x.mesin_id)||{n:x.m};
+ return LS.render({m,d:x.d,shift:x.shift,op:x.op,hmAwal:x.hmAwal,hmAkhir:x.hmAkhir,p2h:x.p2h,bbm:x.bbm,temuan:x.temuan,jobs:x.jobs});
+}
+function draw(L){$('#pv').innerHTML=L.map(toSheet).join('');if(L.length)$('#pv').scrollIntoView({behavior:'smooth'})}
+function blanko(){
+ const un=$('#un').value,L=(un?machines.filter(m=>m.id===un):machines);
+ if(!L.length)return;
+ $('#pv').innerHTML=L.map(m=>LS.render({m,d:'',shift:'',op:''})).join('');
+ setTimeout(()=>window.print(),150);
+}
+</script>
+</body>
+</html>
