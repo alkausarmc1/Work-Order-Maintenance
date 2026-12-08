@@ -150,12 +150,6 @@ const PRE={'1':['07:00','17:00'],'2':['17:00','07:00']};
 const shiftOf=(a,b)=>a===PRE['1'][0]&&b===PRE['1'][1]?'1':(a===PRE['2'][0]&&b===PRE['2'][1]?'2':a+'-'+b);
 const shiftTxt=s=>s==='1'||s==='2'?'Shift '+s:'Jam '+s;
 function notesOf(r){const o={};((r&&r.temuan)||[]).forEach(t=>{const m=/^([A-D])(\d+): (.*)$/.exec(t);if(m&&m[3]!=='?')(o[m[1]]=o[m[1]]||{})[+m[2]-1]=m[3]});return o}
-function splitTimes(){
- const js=st.jobs,[a,b]=[$('#sa').value,$('#sb').value],x=tmin(a),y=tmin(b);
- if(!js.length||x===null||y===null)return;
- const tot=(y-x+1440)%1440||1440,k=js.length;
- js.forEach((j,i)=>{const s=x+Math.round(tot*i/k/15)*15,e=i===k-1?x+tot:x+Math.round(tot*(i+1)/k/15)*15;st.JT[j]={...(st.JT[j]||{}),a:hhmm(s),b:hhmm(e)}});
-}
 function formUI(){
  const r=st.run,T=LS.TPL[st.I.t],u=st.I.u,all=st.mc.jobs||[],P=(r&&r.p2h)||{},N=notesOf(r);
  const cm=r&&/^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(r.shift||''),
@@ -179,8 +173,8 @@ function formUI(){
  $('#sh').value=sh0;
  wireHead();wireChk();
  ['#hm','#h1','#l1','#h2','#l2','#ho','#lo_'].forEach(s=>$(s).oninput=e=>{fix1(e.target);if(s==='#hm')hmInfo()});
- $('#sh').onchange=()=>{const v=$('#sh').value;if(PRE[v]){$('#sa').value=PRE[v][0];$('#sb').value=PRE[v][1];splitTimes();jobsUI()}else if(v===''){$('#sa').value='';$('#sb').value=''}};
- $('#sa').onchange=$('#sb').onchange=()=>{const k=Object.keys(PRE).find(k=>PRE[k][0]===$('#sa').value&&PRE[k][1]===$('#sb').value);$('#sh').value=k||((!$('#sa').value&&!$('#sb').value)?'':'x');splitTimes();jobsUI()};
+ $('#sh').onchange=()=>{const v=$('#sh').value;if(PRE[v]){$('#sa').value=PRE[v][0];$('#sb').value=PRE[v][1];}else if(v===''){$('#sa').value='';$('#sb').value=''}};
+ $('#sa').onchange=$('#sb').onchange=()=>{const k=Object.keys(PRE).find(k=>PRE[k][0]===$('#sa').value&&PRE[k][1]===$('#sb').value);$('#sh').value=k||((!$('#sa').value&&!$('#sb').value)?'':'x');};
  $('#ch2').onchange=selJobs;$('#jl').onchange=selJobs;
  $('#go').onclick=sendAll;
  const bz=$('#bz');if(bz)bz.onclick=e=>{e.preventDefault();cancelRun()};
@@ -200,13 +194,13 @@ function selJobs(){
  const want=[...new Set(chkd.concat(extra))],kept=st.jobs.filter(j=>want.includes(j));
  st.jobs=kept.concat(want.filter(j=>!kept.includes(j)));
  document.querySelectorAll('#ch2 label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));
- splitTimes();jobsUI();
+ jobsUI();
 }
 function jobsUI(){
  const el=$('#jt');if(!st.jobs.length){el.innerHTML='';return}
- el.innerHTML='<p class="mu" style="margin:12px 0 0">Jam dan lokasi tiap pekerjaan (jam terisi otomatis dari jam kerja di atas, boleh diubah).</p>'+
-  st.jobs.map((j,i)=>{const t=st.JT[j]||{};return `<div class="job"><b>${i+1}. ${esc(j)}</b><div class="r2"><div><label class="f">Dari jam</label><input type="time" data-i="${i}" data-k="a" value="${t.a||''}"></div><div><label class="f">Sampai jam</label><input type="time" data-i="${i}" data-k="b" value="${t.b||''}"></div></div><label class="f">Lokasi kerja</label><input data-i="${i}" data-k="lok" value="${esc(t.lok!==undefined?t.lok:(st.LK[j]||''))}" autocomplete="off"></div>`}).join('');
- el.querySelectorAll('input').forEach(x=>x.onchange=()=>{const j=st.jobs[+x.dataset.i];(st.JT[j]=st.JT[j]||{})[x.dataset.k]=x.value});
+ el.innerHTML='<p class="mu" style="margin:12px 0 0">Lokasi tiap pekerjaan.</p>'+
+  st.jobs.map((j,i)=>{const t=st.JT[j]||{};return `<div class="job"><b>${i+1}. ${esc(j)}</b><label class="f">Lokasi kerja</label><input data-i="${i}" value="${esc(t.lok!==undefined?t.lok:(st.LK[j]||''))}" autocomplete="off"></div>`}).join('');
+ el.querySelectorAll('input').forEach(x=>x.onchange=()=>{const j=st.jobs[+x.dataset.i];(st.JT[j]=st.JT[j]||{}).lok=x.value});
 }
 async function sendAll(){
  const er=$('#er');er.textContent='';const T=LS.TPL[st.I.t],u=st.I.u;
@@ -221,8 +215,7 @@ async function sendAll(){
  if(h<st.awal){er.textContent=u+' Akhir ('+num(h)+') lebih kecil dari '+u+' Awal ('+num(st.awal)+').';return}
  selJobs();
  if(!st.jobs.length){er.textContent='Pilih minimal satu pekerjaan.';return}
- const jobs=st.jobs.map(j=>{const t=st.JT[j]||{};return{ket:j,a:t.a||'',b:t.b||'',lok:(t.lok!==undefined?t.lok:(st.LK[j]||'')).trim()}});
- if(jobs.some(j=>!j.a||!j.b)){er.textContent='Lengkapi jam dari dan sampai tiap pekerjaan.';return}
+ const jobs=st.jobs.map(j=>{const t=st.JT[j]||{};return{ket:j,a:'',b:'',lok:(t.lok!==undefined?t.lok:(st.LK[j]||'')).trim()}});
  const gv=s=>{const v=$(s).value.trim().replace(',','.');return v===''?null:parseFloat(v)};
  const bbm={h1:gv('#h1'),l1:gv('#l1'),h2:gv('#h2'),l2:gv('#l2'),ho:gv('#ho'),lo:gv('#lo_')};
  for(const k in bbm){if(bbm[k]===null)delete bbm[k];else if(isNaN(bbm[k])||bbm[k]<0){er.textContent='Isi BBM atau oli tidak valid.';return}}

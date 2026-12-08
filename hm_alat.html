@@ -131,6 +131,14 @@ input:focus,select:focus,textarea:focus{border-color:#f0a500}
 .alr.bad{background:rgba(127,29,29,.92);border-color:#fb7185;color:#ffe4e6}.alr.warn{background:rgba(120,75,0,.92);border-color:#fbbf24;color:#fef3c7}.alr.ok{background:rgba(6,78,59,.92);border-color:#34d399;color:#d1fae5;cursor:default}
 @media(max-width:640px){.chs{grid-template-columns:1fr}.hb{grid-template-columns:90px 1fr 48px}}
 </style>
+<style>a.btn{box-sizing:border-box;text-align:center}.btn:disabled{opacity:.45;cursor:not-allowed}</style>
+<style>
+.aq-top,.aq-act{display:grid;gap:10px;align-items:stretch}
+.aq-top{grid-template-columns:1fr 1fr}
+.aq-act{grid-template-columns:2fr 1fr 1fr;margin-top:12px}
+.aq-top .btn,.aq-act .btn{box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+@media(max-width:560px){.aq-act{grid-template-columns:1fr 1fr}.aq-act .btn:first-child{grid-column:1/-1}}
+</style>
 </head><body>
 <div class="topbar"><a href="menu.html">Menu</a><span id="sync"></span></div><div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
@@ -361,12 +369,13 @@ function onHM(){if(ed>=0&&!HDIRTY)HMJ={};jt();prev()}
 function jt(){const el=$('#jt');if(!el)return;const js=jobsSel().filter(Boolean);
  const m=$('#fm').value,hv=parseFloat($('#fh').value),tot=isNaN(hv)?0:hv-stAt(m,$('#fd').value,ed>=0?eg:null),pl=plan(m,js,tot);
  el.innerHTML=js.length?`<label>Jam shift operator (jam dunia, opsional)</label><div class="row2"><input type="time" value="${SH.a}" onchange="SH.a=this.value"><input type="time" value="${SH.b}" onchange="SH.b=this.value"></div><button class="btn s" onclick="autoJT()">Bagi otomatis jam ke job sesuai porsi</button><label>Per job: jam kerja operator dan ${U(m)} (terisi otomatis sesuai porsi, bisa diubah). Urutan job = urutan jam kerja, tukar dengan tombol ▲ ▼.</label>`+js.map((j,i)=>{const t=JT[j]||{};return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><b>${i+1}. ${esc(j)}</b><span><button class="x" ${i?'':'disabled'} onclick="mv(${i},-1)" aria-label="Naikkan urutan">▲</button><button class="x" ${i<js.length-1?'':'disabled'} onclick="mv(${i},1)" aria-label="Turunkan urutan">▼</button></span></div><div class="row3"><div><label>dari jam</label><input type="time" value="${t.a||''}" onchange="setJT(${i},'a',this.value)"></div><div><label>sampai jam</label><input type="time" value="${t.b||''}" onchange="setJT(${i},'b',this.value)"></div><div><label>${U(m)}</label><input type="number" step="0.1" inputmode="decimal" value="${pl[i]}" onchange="setHM(${i},this.value)"></div></div>`}).join('')+`<button class="btn s" onclick="resetHM()">Hitung ulang HM otomatis</button>`:''}
-function autoJT(){const js=jobsSel().filter(Boolean),x=tmin(SH.a),y=tmin(SH.b);if(x===null||y===null||!js.length){alert('Isi jam shift dari dan sampai dulu.');return}
- const tot=(y-x+1440)%1440;if(!tot){alert('Jam dari dan sampai tidak boleh sama.');return}
- const sh=shares($('#fm').value,js,tot/60);let c=x,cum=0;
+function splitJam(m,js,sa,sb){const x=tmin(sa),y=tmin(sb),out={};if(x===null||y===null||!js.length){alert('Isi jam shift dari dan sampai dulu.');return null}
+ const tot=(y-x+1440)%1440;if(!tot){alert('Jam dari dan sampai tidak boleh sama.');return null}
+ const sh=shares(m,js,tot/60);let c=x,cum=0;
  const k=js.length,b=[];js.forEach((j,i)=>{if(i<k-1){cum+=sh[i];b.push(Math.round((x+tot*cum)/30)*30)}});
  if(tot>=30*k)b.forEach((v,i)=>{const lo=(i?b[i-1]:x)+30,hi=x+tot-30*(k-1-i);b[i]=Math.min(Math.max(v,lo),hi)});
- js.forEach((j,i)=>{const e=i===k-1?x+tot:b[i];JT[j]={a:hhmm(c),b:hhmm(e)};c=e});jt();prev()}
+ js.forEach((j,i)=>{const e=i===k-1?x+tot:b[i];out[j]={a:hhmm(c),b:hhmm(e)};c=e});return out}
+function autoJT(){const r=splitJam($('#fm').value,jobsSel().filter(Boolean),SH.a,SH.b);if(r){Object.assign(JT,r);jt();prev()}}
 function setJT(i,k,v){const j=jobsSel().filter(Boolean)[i];(JT[j]=JT[j]||{})[k]=v;prev()}
 function bpDelta(h,s){const e=document.getElementById('dlt');if(!e)return;if(isNaN(h)){e.textContent='';e.className='';return}const d=h-s;const u=U($('#fm').value);e.textContent='Selisih '+u+' '+(d>=0?'+':'')+n(d,1)+' '+u;e.className=d<0?'bad':'ok'}
 function prevSol(){const p=$('#pvs'),mEl=$('#fm'),dEl=$('#fd'),sEl=$('#fs');if(!p||!mEl||!dEl)return;
@@ -419,6 +428,27 @@ function p2hPanel(){
  const rows=S.machines.map(mc=>{const q=L.filter(x=>x.m===mc.n),tm=q.reduce((a,x)=>a+((x.temuan||[]).length),0);
   return `<tr><td class="l">${esc(mc.n)}</td><td>${q.length?'<span style="color:#34d399">\u2714 Sudah</span>':'<span style="color:#fbbf24">Belum</span>'}</td><td class="l">${esc(q.map(x=>x.op||'-').join(', '))}</td><td>${tm?'<b style="color:#fb7185">'+tm+' temuan</b>':(q.length?'Baik':'-')}</td></tr>`}).join('');
  return `<h2>P2H hari ini</h2><div class="w"><table><tr><th class="l">Unit</th><th>P2H</th><th class="l">Operator</th><th>Temuan</th></tr>${rows}</table></div>`}
+const OPE={},r1=v=>Math.round(v*10)/10;
+function opE(x){if(!OPE[x.id]){const J=(x.jobs||[]).filter(j=>j&&String(j.ket||'').trim()),ks=[...new Set(J.map(j=>String(j.ket).trim()))],jt={};J.forEach(j=>{const k=String(j.ket).trim();if(!jt[k])jt[k]={a:j.a||'',b:j.b||''}});
+  const S0=x.shift=='1'?['07:00','17:00']:x.shift=='2'?['17:00','07:00']:String(x.shift||'').split('-'),sa=(J.find(j=>j.a)||{}).a||S0[0]||'',sb=[...J].reverse().map(j=>j.b).find(Boolean)||S0[1]||'';
+  if(ks.length&&mach(x.m)&&!J.some(j=>j.a||j.b)&&tmin(sa)!==null&&tmin(sb)!==null&&sa!==sb)Object.assign(jt,splitJam(x.m,ks,sa,sb));
+  OPE[x.id]={ks,jt,hm:{},sa,sb}}return OPE[x.id]}
+function opCalc(x){const e=opE(x),h=r1(+x.hmAkhir),st=stAt(x.m,x.d,null),tot=r1(h-st),old=HMJ;HMJ=e.hm;const pl=tot>=0?plan(x.m,e.ks,tot):e.ks.map(()=>0);HMJ=old;const sm=r1(pl.reduce((a,b)=>a+b,0));return{e,h,st,tot,pl,sm,ok:tot>=0&&e.ks.length>0&&Math.abs(sm-tot)<=0.06}}
+function opEd(x){const c=opCalc(x),e=c.e,u=U(x.m),id=esc(x.id);if(!e.ks.length)return '<p class="bad">Operator belum memilih job.</p>';
+ return `<label>Jam shift operator</label><div class="row2"><input type="time" value="${e.sa}" onchange="opShift('${id}','sa',this.value)"><input type="time" value="${e.sb}" onchange="opShift('${id}','sb',this.value)"></div><button class="btn s" onclick="opAuto('${id}')">Bagi otomatis jam ke job sesuai porsi</button>`+
+ e.ks.map((k,i)=>{const t=e.jt[k]||{};return `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><b>${i+1}. ${esc(k)}</b><span><button class="x" ${i?'':'disabled'} onclick="opMove('${id}',${i},-1)" aria-label="Naikkan urutan">▲</button><button class="x" ${i<e.ks.length-1?'':'disabled'} onclick="opMove('${id}',${i},1)" aria-label="Turunkan urutan">▼</button></span></div><div class="row3"><div><label>dari jam</label><input type="time" value="${t.a||''}" onchange="opTime('${id}',${i},'a',this.value)"></div><div><label>sampai jam</label><input type="time" value="${t.b||''}" onchange="opTime('${id}',${i},'b',this.value)"></div><div><label>${u}</label><input type="number" step="0.1" min="0" inputmode="decimal" value="${c.pl[i]}" onchange="opHM('${id}',${i},this.value)"></div></div>`}).join('')+
+ `<p class="${c.ok?'mu':'bad'}">Total ${u} job: <b>${n(c.sm)}</b> / pemakaian <b>${n(c.tot)}</b>${c.ok?' ✔':' — belum sama'}</p><button class="btn s" onclick="opReset('${id}')">Hitung ulang ${u} otomatis</button>`}
+const opX=id=>OPQ.find(q=>q.id===id);
+function opDate(id,v){const x=opX(id);if(!x||!/^20\d\d-\d\d-\d\d$/.test(v)||v===x.d)return;if(x.d0===undefined)x.d0=x.d;x.d=v}
+function opDraw(id){const x=opX(id),el=document.getElementById('ope-'+id);if(!x||!el)return;el.innerHTML=opEd(x);const b=document.getElementById('apv-'+id);if(b)b.disabled=!opCalc(x).ok}
+function opHM(id,i,v){const e=opE(opX(id)),k=e.ks[i];if(v===''||isNaN(+v))delete e.hm[k];else e.hm[k]=r1(Math.max(+v,0));opDraw(id)}
+function opReset(id){opE(opX(id)).hm={};opDraw(id)}
+function opTime(id,i,f,v){const e=opE(opX(id));(e.jt[e.ks[i]]=e.jt[e.ks[i]]||{})[f]=v}
+function opShift(id,f,v){opE(opX(id))[f]=v}
+function opMove(id,i,d){const e=opE(opX(id)),k=e.ks,j=i+d;if(j<0||j>=k.length)return;
+ const T=k.map(x=>e.jt[x]||{}),all=T.every(t=>t.a&&t.b),st=all?tmin(T[0].a):0;[k[i],k[j]]=[k[j],k[i]];
+ if(all){let c=st;k.forEach(x=>{const f=c+Math.round(dur(e.jt[x].a,e.jt[x].b)*60);e.jt[x]={a:hhmm(c),b:hhmm(f)};c=f})}opDraw(id)}
+function opAuto(id){const x=opX(id),e=opE(x),r=splitJam(x.m,e.ks,e.sa,e.sb);if(r){Object.assign(e.jt,r);opDraw(id)}}
 function opQueue(){
  const L=OPQ.slice().sort((a,b)=>(a.d||'').localeCompare(b.d||'')||opTs(a)-opTs(b));
  const card=x=>{const mc=mach(x.m),u=mc?unitOf(mc):'HM',st=mc?stAt(x.m,x.d,null):null,h=Math.round((+x.hmAkhir)*10)/10,pk=st===null?null:h-st;
@@ -428,23 +458,24 @@ function opQueue(){
   const bb=x.bbm||{};
   return `<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.m)}</b><span class="mu">${esc(x.d)} \u2022 Shift ${esc(x.shift)}</span></div>
   <p class="mu" style="margin:6px 0">Operator: <b>${esc(x.op||'-')}</b> \u2022 ${u} Akhir: <b>${n(h)}</b>${pk!==null?' \u2022 Awal '+n(st)+' \u2022 Pakai <b>'+n(pk)+'</b>':''}${(+x.sol)>0?' \u2022 Solar '+n(x.sol)+' L':''}${bb.lo?' \u2022 Oli '+n(bb.lo)+' L':''}</p>
+  ${canEdit?`<label>Tanggal kerja (ubah kalau operator salah isi)</label><input type="date" value="${esc(x.d)}" onchange="opDate('${esc(x.id)}',this.value)" onblur="if(this.value!==this.defaultValue)render()">${x.d0!==undefined&&x.d0!==x.d?'<p class="mu">Diubah dari '+esc(x.d0)+'. Tersimpan saat disetujui.</p>':''}`:''}
   <p class="mu" style="margin:6px 0">Job: ${jb}</p>
+  ${canEdit&&mc?'<div id="ope-'+esc(x.id)+'">'+opEd(x)+'</div>':''}
   ${te.length?'<div class="bad">P2H ada temuan: '+te.map(esc).join('; ')+'</div>':'<p class="mu" style="margin:6px 0">P2H: semua baik</p>'}${warn}
-  ${canEdit?`<button class="btn" onclick="apvOp('${esc(x.id)}')">Setujui &amp; masukkan</button> <button class="btn s" onclick="rejOp('${esc(x.id)}')">Tolak</button> <a class="btn s" style="display:inline-block;text-decoration:none" target="_blank" href="cetak_logsheet.html?id=${encodeURIComponent(x.id)}">Cetak</a>`:''}</div>`};
- return `${p2hPanel()}<h2 style="margin-top:16px">Logsheet menunggu dicek</h2><p class="mu">Laporan akhir shift dari operator. Setujui satu per satu urut dari yang paling lama; data masuk ke rekap setelah disetujui.</p><button class="btn s" onclick="reloadOp()">Muat ulang</button> <a class="btn s" style="display:inline-block;text-decoration:none" href="cetak_logsheet.html">Cetak logsheet</a>${window.OPERR?'<p class="bad">Gagal membaca antrean: '+esc(window.OPERR)+'</p>':''}<div style="margin-top:10px">${L.map(card).join('')||'<p class="mu">Tidak ada logsheet yang menunggu.</p>'}</div>`}
+  ${canEdit?`<div class="aq-act"><button class="btn" id="apv-${esc(x.id)}" ${mc&&opCalc(x).ok?'':'disabled'} onclick="apvOp('${esc(x.id)}')">Setujui &amp; masukkan</button> <button class="btn s" onclick="rejOp('${esc(x.id)}')">Tolak</button><a class="btn s" target="_blank" href="cetak_logsheet.html?id=${encodeURIComponent(x.id)}">Cetak</a></div>`:''}</div>`};
+ return `${p2hPanel()}<h2 style="margin-top:16px">Logsheet menunggu dicek</h2><p class="mu">Laporan akhir shift dari operator. Setujui satu per satu urut dari yang paling lama; data masuk ke rekap setelah disetujui.</p><div class="aq-top"><button class="btn s" onclick="reloadOp()">Muat ulang</button><a class="btn s" href="cetak_logsheet.html">Cetak logsheet</a></div>${window.OPERR?'<p class="bad">Gagal membaca antrean: '+esc(window.OPERR)+'</p>':''}<div style="margin-top:10px">${L.map(card).join('')||'<p class="mu">Tidak ada logsheet yang menunggu.</p>'}</div>`}
 async function reloadOp(){if(DBX&&DBX.loadOp){OPQ=await DBX.loadOp();LSD=await DBX.loadLs([ymdL(0),ymdL(-1)]);render()}}
 async function apvOp(id){const x=OPQ.find(q=>q.id===id);if(!x||!canEdit||APV[id])return;
  if(!mach(x.m)){alert('Mesin "'+x.m+'" tidak ada di Master.');return}
- const jobs=(x.jobs||[]).filter(j=>j&&String(j.ket||'').trim()),ks=[...new Set(jobs.map(j=>String(j.ket).trim()))];
+ const jobs=(x.jobs||[]).filter(j=>j&&String(j.ket||'').trim()),c=opCalc(x),e=c.e,ks=e.ks.slice(),h=c.h,st0=c.st,pl=c.pl;
  if(!ks.length){alert('Operator belum memilih job.');return}
- APV[id]=1;JT={};jobs.forEach(j=>{const k=String(j.ket).trim();if(!JT[k])JT[k]={a:j.a||'',b:j.b||''}});HMJ={};HDIRTY=false;ed=-1;eg=null;
- const h=Math.round((+x.hmAkhir)*10)/10,st0=stAt(x.m,x.d,null),pl=(h>=st0)?plan(x.m,ks,h-st0):[];
- const ok=save(x.m,x.d,h,ks,parseSol(x.sol),x.op||'');JT={};
+ APV[id]=1;JT=clean(e.jt);HMJ={...e.hm};HDIRTY=false;ed=-1;eg=null;
+ const ok=save(x.m,x.d,h,ks,parseSol(x.sol),x.op||'');JT={};HMJ={};
  if(!ok){delete APV[id];return}
  await busy;const sy=document.getElementById('sync');
  if(sy&&/Gagal/.test(sy.textContent)){alert('Gagal menyimpan ke database. Muat ulang halaman dan cek apakah data sudah masuk sebelum menyetujui lagi.');return}
- try{await DBX.setOp(id,{status:'disetujui',hmAwal:Math.round(st0*10)/10,jobs:jobs.map(j=>({...j,hm:pl[ks.indexOf(String(j.ket).trim())]})),diproses:new Date().toISOString()})}catch(e){alert('Data sudah masuk, tapi status logsheet gagal diubah: '+(e.message||e))}
- OPQ=OPQ.filter(q=>q.id!==id);delete APV[id];render()}
+ try{await DBX.setOp(id,{status:'disetujui',d:x.d,hmAwal:Math.round(st0*10)/10,jobs:ks.flatMap((k,i)=>jobs.filter(j=>String(j.ket).trim()===k).map((j,q)=>({...j,...(q?{hm:0}:{a:(e.jt[k]||{}).a||'',b:(e.jt[k]||{}).b||'',hm:pl[i]})}))),diproses:new Date().toISOString()})}catch(e){alert('Data sudah masuk, tapi status logsheet gagal diubah: '+(e.message||e))}
+ OPQ=OPQ.filter(q=>q.id!==id);delete APV[id];delete OPE[id];render()}
 function rejOp(id){ask('Tolak logsheet ini? Data tidak dimasukkan ke rekap.',async()=>{try{await DBX.setOp(id,{status:'ditolak',diproses:new Date().toISOString()});OPQ=OPQ.filter(q=>q.id!==id);render()}catch(e){alert('Gagal menolak: '+(e.message||e))}})}
 async function ubahKode(){const k0=OPKODE||Math.random().toString(36).slice(2,8),k=(prompt('Kode QR operator (4-20 huruf atau angka). Kalau diganti, semua QR lama harus dicetak ulang.',k0)||'').trim();if(!k)return;if(!/^[A-Za-z0-9]{4,20}$/.test(k)){alert('Pakai 4-20 huruf atau angka, tanpa spasi.');return}try{await DBX.setKode(k);OPKODE=k;render()}catch(e){alert('Gagal menyimpan kode: '+(e.message||e))}}
 function qrCard(){const b=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,'')+'operator.html?m=';
