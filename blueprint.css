@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap');
 :root{--txt:#e6f1ff;--dim:#9db8de;--ln2:rgba(148,197,255,.22);--glass:rgba(10,31,68,.72);--amb:#f59e0b;color-scheme:dark;
 /* hm_mesin / cek mesin */--bg:#071936;--ink:var(--txt);--mut:var(--dim);--line:var(--ln2);--card:var(--glass);--ac:#38bdf8;--r:#fb7185;--y:#fbbf24;--g:#34d399;
 /* work order */--tx:var(--txt);--mu:var(--dim);--ln:var(--ln2);--pr:#38bdf8;--prt:#051329;--pr2:rgba(56,189,248,.14);--ok:#34d399;--bad:#fb7185;--warn:rgba(245,158,11,.18);

@@ -1,4 +1,6 @@
 (()=>{const d=document;d.body.classList.add('bp');
+{const h=d.head,p=(r,u,x)=>{const l=d.createElement('link');l.rel=r;l.href=u;if(x)l.crossOrigin='';h.appendChild(l)};p('preconnect','https://fonts.googleapis.com');p('preconnect','https://fonts.gstatic.com',1);const f=d.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap';f.media='print';f.onload=()=>{f.media='all'};h.appendChild(f)}
+
 const P={'index.html':['MOD-01 // WORK ORDER','Input work order maintenance'],'hm_alat.html':['MOD-02 // HM ALAT','Input monitoring HM alat'],'hm_mesin.html':['MOD-03 // HM MESIN','Input HM mesin'],'mesin.html':['MOD-04 // CEK MESIN','Cek mesin'],'cetak_logsheet.html':['MOD-05 // LOGSHEET','Cetak logsheet'],'operator.html':['MOD-06 // OPERATOR','Logsheet & P2H operator']};
 const pg=P[(location.pathname.split('/').pop()||'index.html').toLowerCase()];
 const bar=d.createElement('div');bar.className='bp-top';

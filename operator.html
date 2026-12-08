@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="config.js"></script>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js">
 <title>Logsheet &amp; P2H Operator</title>
 <style>
 *{box-sizing:border-box}
@@ -85,6 +89,11 @@ function blocked(t){app.innerHTML=`<div class="card"><h2>Tidak bisa dilanjutkan<
 async function start(){
  const snap=await F.getDocs(F.collection(db,'alat'));
  st.machines=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.urut||0)-(b.urut||0));
+ /* Loader XC938, Loader LW300KN, Excavator XE135B memakai pilihan pekerjaan yang sama (gabungan ketiganya) + Evakuasi Fibre */
+ {const hv=st.machines.filter(m=>/xc\s*938|lw\s*300|xe\s*135/i.test(m.n||'')||['MS-KN-002','MS-KN-003','MS-KN-004'].includes(m.id)),uni=[],has=j=>uni.some(x=>x.toLowerCase()===String(j).trim().toLowerCase());
+  hv.forEach(m=>(m.jobs||[]).forEach(j=>{if(String(j).trim()&&!has(j))uni.push(String(j).trim())}));
+  ['Evakuasi Fibre'].forEach(j=>{if(!has(j))uni.push(j)});
+  hv.forEach(m=>{m.jobs=uni.slice()})}
  const q=new URLSearchParams(location.search).get('m');
  const mc=q&&st.machines.find(m=>m.id===q||slug(m.n)===slug(q)||m.n===q);
  if(mc)await openMachine(mc);else pickUI();
@@ -95,9 +104,14 @@ function pickUI(){
 }
 async function lastHM(mc){
  let hm=+mc.hm||0;
- const a=await F.getDocs(F.query(F.collection(db,'alat_bulan'),F.where('mesin_id','==',mc.id)));
- a.docs.forEach(d=>(d.data().logs||[]).forEach(l=>{if(+l.hm>hm)hm=+l.hm}));
- try{const p=await F.getDocs(F.query(F.collection(db,'logsheet'),F.where('mesin_id','==',mc.id),F.where('status','==','selesai')));p.docs.forEach(d=>{if(+d.data().hmAkhir>hm)hm=+d.data().hmAkhir})}catch(e){}
+ const t=new Date(),ids=[0,1,2].map(i=>{const d=new Date(t.getFullYear(),t.getMonth()-i,1);return mc.id+'_'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')});
+ const gd=async id=>{try{return await F.getDoc(F.doc(db,'alat_bulan',id))}catch(e){return null}};
+ const [bul,sel]=await Promise.all([Promise.all(ids.map(gd)),
+  (async()=>{try{return await F.getDocs(F.query(F.collection(db,'logsheet'),F.where('mesin_id','==',mc.id),F.where('status','==','selesai')))}catch(e){return null}})()]);
+ let ada=false;
+ bul.forEach(sn=>{if(sn&&sn.exists()){const L=sn.data().logs||[];if(L.length)ada=true;L.forEach(l=>{if(+l.hm>hm)hm=+l.hm})}});
+ if(!ada){try{const a=await F.getDocs(F.query(F.collection(db,'alat_bulan'),F.where('mesin_id','==',mc.id)));a.docs.forEach(d=>(d.data().logs||[]).forEach(l=>{if(+l.hm>hm)hm=+l.hm}))}catch(e){}}
+ if(sel)sel.docs.forEach(d=>{if(+d.data().hmAkhir>hm)hm=+d.data().hmAkhir});
  return Math.round(hm*10)/10;
 }
 async function findRun(mc){
@@ -106,7 +120,7 @@ async function findRun(mc){
 }
 async function openMachine(mc){
  app.innerHTML='<p class="mu">Memuat unit...</p>';
- st.mc=mc;st.I=LS.info(mc);st.run=await findRun(mc);st.awal=st.run?+st.run.hmAwal:await lastHM(mc);st.jobs=[];st.JT={};
+ st.mc=mc;st.I=LS.info(mc);const [run,hmLast]=await Promise.all([findRun(mc),lastHM(mc)]);st.run=run;st.awal=run?+run.hmAwal:hmLast;st.jobs=[];st.JT={};
  formUI();
 }
 const head=()=>{const mc=st.mc;return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><div><h1>${esc(mc.n)}</h1><div class="mu">${st.machines.length>1?'<a href="?" id="ch">ganti unit</a>':''}</div></div></div>
@@ -144,12 +158,12 @@ function splitTimes(){
 }
 function formUI(){
  const r=st.run,T=LS.TPL[st.I.t],u=st.I.u,all=st.mc.jobs||[],P=(r&&r.p2h)||{},N=notesOf(r);
- const hr=new Date().getHours(),cm=r&&/^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(r.shift||''),
-  sh0=cm?'x':(r&&PRE[r.shift]?r.shift:(hr>=7&&hr<17?'1':'2')),t0=cm?[cm[1],cm[2]]:PRE[sh0];
+ const cm=r&&/^(\d\d:\d\d)-(\d\d:\d\d)$/.exec(r.shift||''),
+  sh0=cm?'x':(r&&PRE[r.shift]?r.shift:''),t0=cm?[cm[1],cm[2]]:(PRE[sh0]||['','']);
  const lama=r?`<div class="sum"><b>Ada laporan yang belum selesai</b><br>P2H awal sudah terisi dari laporan itu. Lengkapi lalu kirim. <a href="#" id="bz">Buang dan mulai baru</a></div>`:'';
  app.innerHTML=head()+lama+`<div class="sum"><b>Laporan harian</b><br>Isi sekali untuk satu hari kerja: P2H, ${u} akhir, pekerjaan, dan BBM. Semua P2H sudah terisi baik, ubah hanya yang tidak baik.</div>
  <div class="card"><label class="f" style="margin-top:0">Nama ${st.I.drv?'driver':'operator'}</label><input id="nm" value="${esc((r&&r.op)||st.nama)}" autocomplete="off">
- <div class="r2"><div><label class="f">Tanggal</label><input type="date" id="dt" value="${esc((r&&r.d)||today())}"></div><div><label class="f">Jam kerja</label><select id="sh"><option value="1">Shift 1 (07:00-17:00)</option><option value="2">Shift 2 (17:00-07:00)</option><option value="x">Atur jam sendiri</option></select></div></div>
+ <div class="r2"><div><label class="f">Tanggal</label><input type="date" id="dt" value="${esc((r&&r.d)||today())}"></div><div><label class="f">Jam kerja</label><select id="sh"><option value="">Pilih jam kerja</option><option value="1">Shift 1 (07:00-17:00)</option><option value="2">Shift 2 (17:00-07:00)</option><option value="x">Atur jam sendiri</option></select></div></div>
  <div class="r2"><div><label class="f">Dari jam</label><input type="time" id="sa" value="${t0[0]}"></div><div><label class="f">Sampai jam</label><input type="time" id="sb" value="${t0[1]}"></div></div></div>
  ${chk('A','PEMERIKSAAN SEBELUM MESIN HIDUP',T.A,P.A,N.A)}${chk('B','PEMERIKSAAN PERLENGKAPAN',T.B,P.B,N.B)}${chk('C','PEMERIKSAAN MESIN HIDUP',T.C,P.C,N.C)}${chk('D','PEMERIKSAAN SETELAH OPERASI',T.D,P.D,N.D)}
  <div class="card"><h2>${u} Akhir</h2><input id="hm" type="text" inputmode="decimal" autocomplete="off" placeholder="contoh ${num(st.awal+8)}"><div class="msg" id="hi"></div></div>
@@ -165,8 +179,8 @@ function formUI(){
  $('#sh').value=sh0;
  wireHead();wireChk();
  ['#hm','#h1','#l1','#h2','#l2','#ho','#lo_'].forEach(s=>$(s).oninput=e=>{fix1(e.target);if(s==='#hm')hmInfo()});
- $('#sh').onchange=()=>{const v=$('#sh').value;if(PRE[v]){$('#sa').value=PRE[v][0];$('#sb').value=PRE[v][1];splitTimes();jobsUI()}};
- $('#sa').onchange=$('#sb').onchange=()=>{const k=Object.keys(PRE).find(k=>PRE[k][0]===$('#sa').value&&PRE[k][1]===$('#sb').value);$('#sh').value=k||'x';splitTimes();jobsUI()};
+ $('#sh').onchange=()=>{const v=$('#sh').value;if(PRE[v]){$('#sa').value=PRE[v][0];$('#sb').value=PRE[v][1];splitTimes();jobsUI()}else if(v===''){$('#sa').value='';$('#sb').value=''}};
+ $('#sa').onchange=$('#sb').onchange=()=>{const k=Object.keys(PRE).find(k=>PRE[k][0]===$('#sa').value&&PRE[k][1]===$('#sb').value);$('#sh').value=k||((!$('#sa').value&&!$('#sb').value)?'':'x');splitTimes();jobsUI()};
  $('#ch2').onchange=selJobs;$('#jl').onchange=selJobs;
  $('#go').onclick=sendAll;
  const bz=$('#bz');if(bz)bz.onclick=e=>{e.preventDefault();cancelRun()};
@@ -198,7 +212,7 @@ async function sendAll(){
  const er=$('#er');er.textContent='';const T=LS.TPL[st.I.t],u=st.I.u;
  const nm=$('#nm').value.trim(),d=$('#dt').value,sa=$('#sa').value,sb=$('#sb').value;
  if(!nm){er.textContent='Isi nama.';return}if(!d){er.textContent='Isi tanggal.';return}
- if(!sa||!sb){er.textContent='Isi jam kerja (dari dan sampai).';return}
+ if(!sa||!sb){er.textContent='Pilih jam kerja atau isi jam dari dan sampai.';return}
  const A_=readChk('A',T.A),B_=readChk('B',T.B),C_=readChk('C',T.C),D_=readChk('D',T.D);
  if(A_.bad||B_.bad||C_.bad||D_.bad){er.textContent='Ada item tidak baik yang belum diberi keterangan temuan.';return}
  const raw=$('#hm').value.trim().replace(',','.'),h=parseFloat(raw);
