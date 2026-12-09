@@ -86,14 +86,29 @@ U.onAuthStateChanged(au,async u=>{
 });
 function blocked(t){app.innerHTML=`<div class="card"><h2>Tidak bisa dilanjutkan</h2><p class="mu">${esc(t)}</p><button class="btn s" onclick="location.reload()">Muat ulang</button></div>`}
 
+const up=v=>String(v||'').toUpperCase().replace(/\s+/g,' ').trim();
+let NAMES=[];
+async function loadNames(){
+ const set=new Set();
+ await Promise.all(st.machines.map(async m=>{try{const a=await F.getDocs(F.query(F.collection(db,'alat_bulan'),F.where('mesin_id','==',m.id)));a.docs.forEach(d=>(d.data().logs||[]).forEach(l=>{if(up(l.op))set.add(up(l.op))}))}catch(e){}}));
+ NAMES=[...set].sort();fillNames();
+}
+function fillNames(){
+ const s=$('#ns'),i=$('#nm');if(!s||!i)return;const v=up(i.value),known=NAMES.includes(v);
+ s.innerHTML='<option value="">Pilih nama</option>'+NAMES.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')+'<option value="+">Nama lain (ketik sendiri)</option>';
+ s.value=known?v:(v||!NAMES.length?'+':'');i.value=v;i.style.display=s.value==='+'?'':'none';
+ s.onchange=()=>{i.value=s.value==='+'?'':s.value;i.style.display=s.value==='+'?'':'none';if(s.value==='+')i.focus()};
+ i.oninput=()=>{i.value=i.value.toUpperCase()};
+}
 async function start(){
  const snap=await F.getDocs(F.collection(db,'alat'));
  st.machines=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.urut||0)-(b.urut||0));
  /* Loader XC938, Loader LW300KN, Excavator XE135B memakai pilihan pekerjaan yang sama (gabungan ketiganya) + Evakuasi Fibre */
  {const hv=st.machines.filter(m=>/xc\s*938|lw\s*300|xe\s*135/i.test(m.n||'')||['MS-KN-002','MS-KN-003','MS-KN-004'].includes(m.id)),uni=[],has=j=>uni.some(x=>x.toLowerCase()===String(j).trim().toLowerCase());
   hv.forEach(m=>(m.jobs||[]).forEach(j=>{if(String(j).trim()&&!has(j))uni.push(String(j).trim())}));
-  ['Evakuasi Fibre'].forEach(j=>{if(!has(j))uni.push(j)});
+  ['Evakuasi Fibre','Support Pekerjaan Maintenance','Evakuasi Material Bekas'].forEach(j=>{if(!has(j))uni.push(j)});
   hv.forEach(m=>{m.jobs=uni.slice()})}
+ loadNames();
  const q=new URLSearchParams(location.search).get('m');
  const mc=q&&st.machines.find(m=>m.id===q||slug(m.n)===slug(q)||m.n===q);
  if(mc)await openMachine(mc);else pickUI();
@@ -156,7 +171,7 @@ function formUI(){
   sh0=cm?'x':(r&&PRE[r.shift]?r.shift:''),t0=cm?[cm[1],cm[2]]:(PRE[sh0]||['','']);
  const lama=r?`<div class="sum"><b>Ada laporan yang belum selesai</b><br>P2H awal sudah terisi dari laporan itu. Lengkapi lalu kirim. <a href="#" id="bz">Buang dan mulai baru</a></div>`:'';
  app.innerHTML=head()+lama+`<div class="sum"><b>Laporan harian</b><br>Isi sekali untuk satu hari kerja: P2H, ${u} akhir, pekerjaan, dan BBM. Semua P2H sudah terisi baik, ubah hanya yang tidak baik.</div>
- <div class="card"><label class="f" style="margin-top:0">Nama ${st.I.drv?'driver':'operator'}</label><input id="nm" value="${esc((r&&r.op)||st.nama)}" autocomplete="off">
+ <div class="card"><label class="f" style="margin-top:0">Nama ${st.I.drv?'driver':'operator'}</label><select id="ns"></select><input id="nm" value="${esc((r&&r.op)||st.nama)}" autocomplete="off" placeholder="KETIK NAMA" style="margin-top:8px">
  <div class="r2"><div><label class="f">Tanggal</label><input type="date" id="dt" value="${esc((r&&r.d)||today())}"></div><div><label class="f">Jam kerja</label><select id="sh"><option value="">Pilih jam kerja</option><option value="1">Shift 1 (07:00-17:00)</option><option value="2">Shift 2 (17:00-07:00)</option><option value="x">Atur jam sendiri</option></select></div></div>
  <div class="r2"><div><label class="f">Dari jam</label><input type="time" id="sa" value="${t0[0]}"></div><div><label class="f">Sampai jam</label><input type="time" id="sb" value="${t0[1]}"></div></div></div>
  ${chk('A','PEMERIKSAAN SEBELUM MESIN HIDUP',T.A,P.A,N.A)}${chk('B','PEMERIKSAAN PERLENGKAPAN',T.B,P.B,N.B)}${chk('C','PEMERIKSAAN MESIN HIDUP',T.C,P.C,N.C)}${chk('D','PEMERIKSAAN SETELAH OPERASI',T.D,P.D,N.D)}
@@ -173,6 +188,7 @@ function formUI(){
  $('#sh').value=sh0;
  wireHead();wireChk();
  ['#hm','#h1','#l1','#h2','#l2','#ho','#lo_'].forEach(s=>$(s).oninput=e=>{fix1(e.target);if(s==='#hm')hmInfo()});
+ fillNames();
  $('#sh').onchange=()=>{const v=$('#sh').value;if(PRE[v]){$('#sa').value=PRE[v][0];$('#sb').value=PRE[v][1];}else if(v===''){$('#sa').value='';$('#sb').value=''}};
  $('#sa').onchange=$('#sb').onchange=()=>{const k=Object.keys(PRE).find(k=>PRE[k][0]===$('#sa').value&&PRE[k][1]===$('#sb').value);$('#sh').value=k||((!$('#sa').value&&!$('#sb').value)?'':'x');};
  $('#ch2').onchange=selJobs;$('#jl').onchange=selJobs;
@@ -204,7 +220,7 @@ function jobsUI(){
 }
 async function sendAll(){
  const er=$('#er');er.textContent='';const T=LS.TPL[st.I.t],u=st.I.u;
- const nm=$('#nm').value.trim(),d=$('#dt').value,sa=$('#sa').value,sb=$('#sb').value;
+ const nm=up($('#nm').value),d=$('#dt').value,sa=$('#sa').value,sb=$('#sb').value;
  if(!nm){er.textContent='Isi nama.';return}if(!d){er.textContent='Isi tanggal.';return}
  if(!sa||!sb){er.textContent='Pilih jam kerja atau isi jam dari dan sampai.';return}
  const A_=readChk('A',T.A),B_=readChk('B',T.B),C_=readChk('C',T.C),D_=readChk('D',T.D);

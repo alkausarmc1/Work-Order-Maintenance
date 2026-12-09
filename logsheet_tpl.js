@@ -73,6 +73,7 @@ function grp(L,title,items,vals,extra){
  return `<table class="ls-t"><colgroup><col style="width:5mm"><col><col style="width:10.5mm"><col style="width:10.5mm"></colgroup><tr class="h"><td class="n">${L}</td><td class="tt">${title}</td><td>BAIK</td><td>TIDAK</td></tr>`+
  items.map((t,i)=>{const v=vals?vals.charAt(i):'';return `<tr><td class="n">${i+1}</td><td>${esc(t)}</td><td class="b">${v==='B'?'\u2713':''}</td><td class="b">${v==='T'?'\u2713':''}</td></tr>`}).join('')+'</table>'}
 function render(o){
+ o={...o,op:String(o.op||'').toUpperCase()};
  const m=o.m||{n:o.mn||''},I=info(m),T=TPL[I.t],P=o.p2h||{},R=rows(o),N=Math.max(20,R.length),bb=o.bbm||{};
  const U=I.u,te=(o.temuan||[]).slice(0,5);
  const ln=i=>`<div class="ls-ln"><i>${i+1}</i><span>${esc(te[i]||'')}</span></div>`;
