@@ -72,12 +72,29 @@ const CSS=`
 function grp(L,title,items,vals,extra){
  return `<table class="ls-t"><colgroup><col style="width:5mm"><col><col style="width:10.5mm"><col style="width:10.5mm"></colgroup><tr class="h"><td class="n">${L}</td><td class="tt">${title}</td><td>BAIK</td><td>TIDAK</td></tr>`+
  items.map((t,i)=>{const v=vals?vals.charAt(i):'';return `<tr><td class="n">${i+1}</td><td>${esc(t)}</td><td class="b">${v==='B'?'\u2713':''}</td><td class="b">${v==='T'?'\u2713':''}</td></tr>`}).join('')+'</table>'}
+/* Beberapa laporan (beda shift) untuk unit dan tanggal yang sama digabung jadi satu lembar */
+const sKey=x=>x.shift=='1'?420:x.shift=='2'?1020:(tmin(String(x.shift||'').split('-')[0])??9999);
+const sLbl=x=>x.shift=='1'||x.shift=='2'?'Shift '+x.shift:'Jam '+(x.shift||'-');
+function merge(list){
+ const P=[...list].sort((a,b)=>sKey(a)-sKey(b)||(+a.hmAkhir||0)-(+b.hmAkhir||0));
+ if(P.length<2)return P[0];
+ const nm=x=>String(x.op||'').toUpperCase(),p2h={};
+ ['A','B','C','D'].forEach(k=>{const v=P.map(x=>(x.p2h||{})[k]||''),len=Math.max(...v.map(s=>s.length));p2h[k]=Array.from({length:len},(_,i)=>v.some(s=>s[i]==='T')?'T':v.some(s=>s[i]==='B')?'B':' ').join('')});
+ const has=v=>v!==undefined&&v!==null&&v!=='',fill=[],oli=[];
+ P.forEach(x=>{const b=x.bbm||{};[['h1','l1'],['h2','l2']].forEach(([h,l])=>{if(+b[l]>0)fill.push([b[h],+b[l]])});if(+b.lo>0)oli.push([b.ho,+b.lo])});
+ const sum=a=>a.length?[a[a.length-1][0],a.reduce((t,q)=>t+q[1],0)]:[],f1_=fill[0]||[],f2_=sum(fill.slice(1)),o_=sum(oli);
+ return{...P[0],parts:P,shift:P.map(x=>x.shift=='1'||x.shift=='2'?x.shift:x.shift||'-').join(' & '),
+  op:[...new Set(P.map(nm).filter(Boolean))].join(' / '),p2h,bbm:{h1:f1_[0],l1:f1_[1],h2:f2_[0],l2:f2_[1],ho:o_[0],lo:o_[1]},
+  temuan:P.flatMap(x=>(x.temuan||[]).map(t=>'['+sLbl(x)+'] '+t))}
+}
 function render(o){
  o={...o,op:String(o.op||'').toUpperCase()};
- const m=o.m||{n:o.mn||''},I=info(m),T=TPL[I.t],P=o.p2h||{},R=rows(o),N=Math.max(20,R.length),bb=o.bbm||{};
+ const m=o.m||{n:o.mn||''},I=info(m),T=TPL[I.t],P=o.p2h||{},G=o.parts?o.parts.map(x=>({x,R:rows(x)})):[{R:rows(o)}],R=G.flatMap(g=>g.R),H=o.parts?G.length:0,N=Math.max(20-H,R.length),bb=o.bbm||{};
  const U=I.u,te=(o.temuan||[]).slice(0,5);
  const ln=i=>`<div class="ls-ln"><i>${i+1}</i><span>${esc(te[i]||'')}</span></div>`;
- const usage=Array.from({length:N},(_,i)=>{const r=R[i]||{};return `<tr><td>${i+1}</td><td>${r.ha||''}</td><td>${r.hb||''}</td><td>${r.hj||''}</td><td>${r.a||''}</td><td>${r.b||''}</td><td>${r.jm||''}</td><td class="t">${esc(r.ket||'')}</td><td class="t">${esc(r.lok||'')}</td></tr>`}).join('');
+ let no=0;const line=r=>`<tr><td>${++no}</td><td>${r.ha||''}</td><td>${r.hb||''}</td><td>${r.hj||''}</td><td>${r.a||''}</td><td>${r.b||''}</td><td>${r.jm||''}</td><td class="t">${esc(r.ket||'')}</td><td class="t">${esc(r.lok||'')}</td></tr>`;
+ const sep=x=>`<tr><td colspan="9" class="t" style="font-weight:700;background:#ddd;-webkit-print-color-adjust:exact;print-color-adjust:exact">${esc(sLbl(x).toUpperCase())} \u2014 ${esc(String(x.op||'').toUpperCase())}</td></tr>`;
+ const usage=G.map(g=>(g.x?sep(g.x):'')+g.R.map(line).join('')).join('')+Array.from({length:Math.max(0,N-R.length)},()=>line({})).join('');
  const e=(l,h,v)=>`<tr><td class="n">${l}</td><td>${l===3?'Oli':'Pengisian BBM'}</td><td>${f1(h)}</td><td>${f1(v)}</td><td></td></tr>`;
  const shiftTxt=o.shift==='1'||o.shift==1?'1':(o.shift==='2'||o.shift==2?'2':esc(o.shift||''));
  return `<section class="ls-sheet">
@@ -97,5 +114,5 @@ function render(o){
  <tr><th rowspan="2">No.</th><th colspan="3">${U==='KM'?'KM':'HM'}</th><th colspan="3">Jam</th><th rowspan="2">Keperluan / Jenis Kegiatan</th><th rowspan="2">Lokasi Kerja</th></tr><tr><th>Awal</th><th>Akhir</th><th>Jumlah</th><th>Awal</th><th>Akhir</th><th>Jumlah</th></tr>${usage}</table>
  <div class="ls-sg"><div>Dibuat Oleh,<div class="sp">${esc(o.op||'')}</div><div class="rl">Operator I &amp; 2</div></div><div>Diketahui Oleh,<div class="sp"></div><div class="rl">Foreman Process 1 &amp; 2</div></div><div>Diperiksa Oleh,<div class="sp"></div><div class="rl">Assistant 1 &amp; 2</div></div><div>Disetujui Oleh,<div class="sp"></div><div class="rl">CA Mill</div></div></div>
  </section>`}
-window.LS={TPL,info,unitOf,render,rows,CSS,tgl,esc,f1,dur,fj};
+window.LS={merge,TPL,info,unitOf,render,rows,CSS,tgl,esc,f1,dur,fj};
 })();
